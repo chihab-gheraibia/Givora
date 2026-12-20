@@ -63,3 +63,15 @@
 - White-label/tenant columns are deliberately absent: Work 16 will add them in a separate migration, keeping this one single-tenant and reviewable.
 - No route or component imports the schema yet, so the public build still produces the same 31 static pages plus dynamic `/donate`. Typed client and DAL arrive in Work 7.
 - Work 6 validation: `npm run db:generate` reports "No schema changes" on a second run; `npm run lint` and `npm run build` pass. Production dependencies audit clean (four moderate advisories are dev-only drizzle-kit toolchain transitive packages).
+
+## Work 7
+
+- Read the installed Next.js guides on Route Handlers (including the promise-based `params` argument), Backend-for-Frontend and data security before writing code. Route handlers are typed with an explicit `{ params: Promise<{ slug: string }> }`, JSON parsing is wrapped in `try/catch`, and error messages never expose internals.
+- Installed `zod` 4, `postgres` and `server-only`, and honoured the Work 6 promise with a lazy server-only `getDb()` plus a typed DAL in `data/campaigns.ts`. The app still builds and runs without `DATABASE_URL`; routes keep the illustrative dataset until Work 8.
+- One envelope everywhere: `{ ok, data | error, requestId }`. `x-request-id` is echoed only when it matches a safe format, otherwise a UUID is minted. All API responses use `Cache-Control: no-store`.
+- Zod schemas cover campaign query params, slug params and a strict donation body. `validationDetails` flattens issues to `{ path, message, code }` so clients get actionable field errors rather than a raw Zod dump. The country filter accepts names because the illustrative dataset uses names; ISO codes arrive with Work 8.
+- Sliding-window rate limiting emits `X-RateLimit-Limit/Remaining/Reset` and `Retry-After`. Idempotency uses a fingerprint of the normalised input: replay returns the original status and body, while reusing a key with different details returns 409. Both stores are process-local and documented as moving to a shared store in Work 22.
+- Minimal DTOs in `lib/api/dto.ts` keep internal campaign records out of responses. `POST /api/donations` is an honest simulation: it checks the campaign, stores beneficiary amount, optional fee cover, processing fee, 0% platform fee and charged amount, and states that no payment was taken.
+- `lib/api/openapi.ts` exposes an OpenAPI 3.1 skeleton at `/api/openapi.json` with the five routes, error envelope and donation request schema.
+- Smoke-tested against `next start`: health 200, list/detail 200, unknown slug 404 envelope, spec 200, donation 201, replay returned the same donation id, invalid body 400 with field details. Rate-limit headers were present.
+- Work 7 validation: `npm run lint` and `npm run build` pass; 31 static pages remain, with five dynamic API routes plus dynamic `/donate`.
