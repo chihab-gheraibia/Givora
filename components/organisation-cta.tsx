@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, BarChart3, BadgeCheck, Users } from "lucide-react";
 
@@ -33,7 +34,7 @@ export function OrganisationCTA() {
               <a href="mailto:hello@givora.example?subject=Givora%20for%20organisations" className="btn btn-primary">
                 Book a demo <ArrowUpRight className="h-4 w-4" />
               </a>
-              <a href="/donate" className="btn btn-ghost">See donor experience</a>
+              <Link href="/donate" className="btn btn-ghost">See donor experience</Link>
             </div>
           </div>
 

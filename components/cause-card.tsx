@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 
 export type Cause = {
@@ -47,9 +48,9 @@ export function CauseCard({ cause }: { cause: Cause }) {
 
         <div className="mt-6 flex items-center justify-between border-t border-white/8 pt-5">
           <span className="text-xs text-[#95a2b6]">{cause.donors.toLocaleString()} donors</span>
-          <a href="/donate" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/8 transition-colors hover:bg-mint hover:text-ink" aria-label={"Donate to " + cause.title}>
+          <Link href="/donate" className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-colors hover:bg-mint hover:text-mint-ink" aria-label={"Donate to " + cause.title}>
             <ArrowUpRight className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
       </div>
     </article>

@@ -33,9 +33,9 @@ export function Hero() {
             <Link href="/donate" className="btn btn-primary">
               Make your first gift <ArrowUpRight className="h-4 w-4" />
             </Link>
-            <a href="#discover" className="btn btn-ghost">
+            <Link href="/discover" className="btn btn-ghost">
               <Play className="h-4 w-4" fill="currentColor" /> Explore causes
-            </a>
+            </Link>
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-[#93a0b4]">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Fingerprint, Globe2, ReceiptText, ShieldCheck, Sparkles } from "lucide-react";
 
@@ -53,7 +54,7 @@ export function ImpactFramework() {
             <p className="text-sm text-[#95a2b6]">Every platform fee, every payout, every verification — publicly queryable.</p>
           </div>
         </div>
-        <a href="#transparency" className="btn btn-ghost btn-sm">See the ledger <Sparkles className="h-4 w-4" /></a>
+        <Link href="/transparency" className="btn btn-ghost btn-sm">See the ledger <Sparkles className="h-4 w-4" /></Link>
       </div>
     </section>
   );

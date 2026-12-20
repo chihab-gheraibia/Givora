@@ -4,8 +4,8 @@
 
 Givora is a modern international donation platform built as a **white-label SaaS product**: donors get a calm, trustworthy giving experience; organisations get verification, payouts and impact reporting under their own brand. No religious framing, no country-specific positioning, no legacy UML/SQL artifacts.
 
-**Repository:** https://github.com/chihab-gheraibia/donationsapp  
-**Current milestone:** Work 1 of 30
+**Repository:** https://github.com/chihab-gheraibia/Givora  
+**Current milestone:** Work 2 of 30
 
 ---
 
@@ -42,12 +42,18 @@ Givora is a modern international donation platform built as a **white-label SaaS
 
 > Work 1 deliberately has **no database**: the product surface is real, the data layer is designed in the 30-day plan and introduced in Work 8.
 
-## What exists today (Work 1)
+## What exists today (Work 2)
 
-- `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA, footer).
-- `app/donate/page.tsx` + `components/donate-flow.tsx` — 3-step calm checkout: amount → donor details → confirmation, fee math shown before submit, tip/fee-cover off by default, guest giving, anonymous option, separate marketing consent, accessible labels and focus states.
-- `components/*` — reusable header/footer/cards/sections for white-label reuse.
-- `app/globals.css` — design tokens, aurora background, glass surfaces, motion + reduced-motion rules.
+- `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA).
+- `app/donate/page.tsx` + `components/donate-flow.tsx` — 3-step calm checkout: amount → donor details → confirmation, fee math shown before submit, tip/fee-cover off by default, guest giving, anonymous option, separate marketing consent.
+- `app/[slug]/page.tsx` + `lib/site-pages.ts` — **20 full pages, not anchors**: `/about`, `/careers`, `/press`, `/contact`, `/privacy`, `/terms`, `/cookies`, `/security`, `/help`, `/fees`, `/refunds`, `/discover`, `/how-it-works`, `/transparency`, `/organisations`, `/verify`, `/toolkit`, `/pricing`, `/stories`, `/status`.
+- `components/info-page.tsx` — shared editorial page template with sections, FAQ `<details>`, notes and CTAs.
+- `components/contact-form.tsx` — accessible mailto contact form with real labels and role=status feedback.
+- `components/site-header.tsx` — real route links, `aria-current`, mobile menu with `aria-controls`, and a persisted light/dark theme toggle.
+- `components/site-footer.tsx` — every footer item now opens its own full page.
+- `app/not-found.tsx` — full 404 page.
+- `app/layout.tsx` — shared shell: skip link, aurora background, semantic `<main id="main-content">`, header and footer.
+- `app/globals.css` — token-driven light/dark themes, 44px+ tap targets, visible focus, reduced-motion support.
 - Full 30-day plan below.
 
 ### Run locally
@@ -69,7 +75,7 @@ npm run dev
 | Work | Focus | Deliverable |
 | --- | --- | --- |
 | 1 | Brand, architecture, design system, landing + checkout shell | This release: Givora, global positioning, modern stack, polished pages. |
-| 2 | Design system v2 + accessibility pass | Token-driven button/input/card system, dark+light themes, axe/Lighthouse clean, keyboard/screen-reader smoke test. |
+| 2 | Design system v2 + full-page navigation + accessibility pass | ✅ Light/dark theme tokens, skip link, focus states, 20 real full pages for every nav/footer link, accessible contact form, custom 404. Automated axe/Lighthouse gate moves to Work 21. |
 | 3 | Public campaign pages | `/c/[slug]` dynamic route, use-of-funds block, organiser updates, donor wall with opt-in anonymity, related causes. |
 | 4 | Discover & filters | Search, category/country filters, sorting, saved causes (local), skeleton states, SEO metadata per cause. |
 | 5 | Donation flow upgrade | Impact-tied presets, monthly gift management screen, currency detection, full fee transparency copy, abandoned-gift nudge UI. |

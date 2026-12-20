@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 
 const sans = Manrope({
   subsets: ["latin"],
@@ -53,7 +55,14 @@ const fontClasses = [sans.variable, serif.variable].join(" ");
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={fontClasses}>
-      <body>{children}</body>
+      <body>
+        <div className="aurora-bg" />
+        <div className="grain" />
+        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <SiteHeader />
+        <main id="main-content">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }
