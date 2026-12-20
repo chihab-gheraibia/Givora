@@ -27,4 +27,14 @@
 - Cause cards now open the detail page by default; the donation arrow carries `?campaign=<slug>` so the checkout never guesses the recipient.
 - Checkout requires explicit campaign selection on direct `/donate`, displays verification date and legal recipient, and supports changing the campaign before confirmation. Fee cover remains off by default; guest giving, anonymity and separate marketing consent are preserved.
 - Dates are formatted without locale/timezone drift in the client checkout; no preselected campaign or tip is injected.
-- Work 4 will add search, category/country filters, sorting and locally saved causes on top of this shared dataset.
+- Work 4 delivered search, theme/country filters, sorting and locally saved causes on top of this shared dataset.
+
+## Work 4
+
+- Kept `/discover` inside the existing `app/[slug]/page.tsx` static route so every footer link remains a whole page and no duplicate static segment is generated.
+- Added `lib/campaign-filters.ts` as a pure helper: reusable search across titles, organisations, themes, countries, summaries, purposes and legal recipients; five explicit sort modes; no hidden ranking.
+- `CampaignDirectory` is a narrow Client Component; campaign data is still passed from the Server Component, so static HTML, metadata and SEO are preserved.
+- Search uses a React transition so the input stays responsive; skeleton cards appear while the deferred query settles, with an `sr-only` status announcement.
+- Saved causes are stored under `givora-saved-campaigns` in `localStorage` via `useSyncExternalStore`, with a stable server snapshot to avoid hydration mismatches. Storage failure is non-fatal and the in-memory list still works.
+- Bookmark toggles use `aria-pressed`, the saved-only view has its own empty state, and result counts are announced with `role="status"` / `aria-live="polite"`.
+- Filters are intentionally session-local for this build; shareable URL query parameters are deferred to a later polish pass so the current route stays fully static.

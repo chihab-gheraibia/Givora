@@ -192,6 +192,14 @@ input[type="range"] { accent-color: var(--mint); }
   background: var(--surface); padding: 14px 16px; color: var(--text); outline: none;
 }
 .field::placeholder { color: var(--muted); }
+.field-with-icon { padding-left: 46px; }
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface) 20%, var(--surface-2) 45%, var(--surface) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
 select.field option { background: var(--ink); color: white; }
 [data-theme="light"] select.field option { background: #ffffff; color: #101828; }
 

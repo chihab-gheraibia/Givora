@@ -57,7 +57,7 @@ export const sitePages: SitePage[] = [
       { heading: "Browse with intent", body: ["Filter by education, water, climate, health and community resilience. Country filters are locale-aware and never reduce a place to a stereotype."] },
       { heading: "Verified only", body: ["A campaign cannot go live until the organisation behind it passes checks. Verification status is visible on every page, with the date of the last review."] },
       { heading: "Impact-tied amounts", body: ["Presets are written as outcomes, not guilt. You see what a gift typically funds, then choose your own amount or a monthly rhythm."] },
-      { heading: "Saved for later", body: ["Shortlist campaigns without an account in Work 4. Your saved list stays on your device until you choose to sync it."] },
+      { heading: "Saved for later", body: ["Shortlist campaigns without an account. Your saved list stays in this browser until you choose to sync it."] },
     ],
     cta: { label: "Give to a cause", href: "/donate" },
   },

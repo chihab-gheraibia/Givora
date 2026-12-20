@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { CauseGrid } from "@/components/cause-grid";
+import { CampaignDirectory } from "@/components/campaign-directory";
 import { ContactForm } from "@/components/contact-form";
 import { InfoPage } from "@/components/info-page";
 import { OrganisationCTA } from "@/components/organisation-cta";
@@ -35,7 +35,7 @@ export async function generateMetadata({
 function PageExtra({ slug }: { slug: string }): ReactNode {
   switch (slug) {
     case "discover":
-      return <CauseGrid limit={campaigns.length} />;
+      return <CampaignDirectory campaigns={campaigns} />;
     case "how-it-works":
     case "transparency":
       return <TransparencyLedger />;

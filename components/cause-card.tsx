@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, Bookmark, MapPin } from "lucide-react";
 import type { Campaign } from "@/lib/campaigns";
 
-export function CauseCard({ cause }: { cause: Campaign }) {
+type CauseCardProps = {
+  cause: Campaign;
+  saved?: boolean;
+  onToggleSave?: (slug: string) => void;
+};
+
+export function CauseCard({ cause, saved = false, onToggleSave }: CauseCardProps) {
   return (
     <article className="glass card-hover group flex flex-col overflow-hidden rounded-3xl">
       <Link href={"/c/" + cause.slug} className={"relative block h-40 overflow-hidden bg-gradient-to-br " + cause.gradient} aria-label={"View campaign: " + cause.title}>
@@ -35,13 +41,29 @@ export function CauseCard({ cause }: { cause: Campaign }) {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-between border-t border-subtle pt-5">
+        <div className="mt-6 flex items-center justify-between gap-2 border-t border-subtle pt-5">
           <span className="text-xs text-soft">{cause.donors.toLocaleString()} donors</span>
-          <div className="flex gap-2">
-            <Link href={"/c/" + cause.slug} className="rounded-full border border-subtle px-3 py-2 text-xs font-bold hover:bg-surface" aria-label={"View " + cause.title}>
+          <div className="flex items-center gap-2">
+            {onToggleSave && (
+              <button
+                type="button"
+                onClick={() => onToggleSave(cause.slug)}
+                aria-pressed={saved}
+                aria-label={saved ? "Remove " + cause.title + " from saved" : "Save " + cause.title + " for later"}
+                className={
+                  "grid h-11 w-11 place-items-center rounded-full border transition " +
+                  (saved
+                    ? "border-mint bg-mint/10 text-mint"
+                    : "border-subtle bg-surface text-soft hover:bg-surface-2 hover:text-mint")
+                }
+              >
+                <Bookmark className={"h-4 w-4 " + (saved ? "fill-current" : "")} aria-hidden="true" />
+              </button>
+            )}
+            <Link href={"/c/" + cause.slug} className="inline-flex min-h-11 items-center rounded-full border border-subtle px-4 text-xs font-bold hover:bg-surface" aria-label={"View " + cause.title}>
               View
             </Link>
-            <Link href={"/donate?campaign=" + cause.slug} className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-colors hover:bg-mint hover:text-mint-ink" aria-label={"Donate to " + cause.title}>
+            <Link href={"/donate?campaign=" + cause.slug} className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 transition-colors hover:bg-mint hover:text-mint-ink" aria-label={"Donate to " + cause.title}>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

@@ -5,7 +5,7 @@
 Givora is a modern international donation platform built as a **white-label SaaS product**: donors get a calm, trustworthy giving experience; organisations get verification, payouts and impact reporting under their own brand. No religious framing, no country-specific positioning, no legacy UML/SQL artifacts.
 
 **Repository:** https://github.com/chihab-gheraibia/Givora  
-**Current milestone:** Work 3 of 30
+**Current milestone:** Work 4 of 30
 
 ---
 
@@ -42,11 +42,13 @@ Givora is a modern international donation platform built as a **white-label SaaS
 
 > Work 1 deliberately has **no database**: the product surface is real, the data layer is designed in the 30-day plan and introduced in Work 8.
 
-## What exists today (Work 3)
+## What exists today (Work 4)
 
 - `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA).
-- `lib/campaigns.ts` + `app/c/[slug]/page.tsx` — six statically generated public campaign pages: legal recipient, verification, use-of-funds allocation, field notes with proof references, donor wall with opt-in anonymity and related causes.
-- `components/cause-card.tsx` — cards link to their own `/c/[slug]` detail page and to a campaign-aware `/donate?campaign=…` checkout.
+- `lib/campaigns.ts` + `app/c/[slug]/page.tsx` — six statically generated public campaign pages (canonical + OpenGraph metadata per cause): legal recipient, verification, use-of-funds allocation, field notes with proof references, donor wall with opt-in anonymity and related causes.
+- `components/campaign-directory.tsx` + `lib/campaign-filters.ts` — `/discover` now has live search, theme/country filters, five sort modes, locally saved causes (`localStorage`), a saved-only view, polite result counts and clear empty states.
+- `components/campaign-skeleton.tsx` — shimmer cards shown while searches settle; reduced-motion rules keep them static for sensitive users.
+- `components/cause-card.tsx` — cards link to their own `/c/[slug]` detail page and to a campaign-aware `/donate?campaign=…` checkout; each card has an accessible bookmark toggle with an `aria-pressed` state.
 - `app/donate/page.tsx` + `components/donate-flow.tsx` — 3-step calm checkout with explicit campaign selection, legal recipient and verification date, full fee math before submit, fee-cover off by default, guest giving, anonymous option and separate marketing consent.
 - `app/[slug]/page.tsx` + `lib/site-pages.ts` — **20 full pages, not anchors**: `/about`, `/careers`, `/press`, `/contact`, `/privacy`, `/terms`, `/cookies`, `/security`, `/help`, `/fees`, `/refunds`, `/discover`, `/how-it-works`, `/transparency`, `/organisations`, `/verify`, `/toolkit`, `/pricing`, `/stories`, `/status`.
 - `components/info-page.tsx` — shared editorial page template with sections, FAQ `<details>`, notes and CTAs.
@@ -79,7 +81,7 @@ npm run dev
 | 1 | Brand, architecture, design system, landing + checkout shell | This release: Givora, global positioning, modern stack, polished pages. |
 | 2 | Design system v2 + full-page navigation + accessibility pass | ✅ Light/dark theme tokens, skip link, focus states, 20 real full pages for every nav/footer link, accessible contact form, custom 404. Automated axe/Lighthouse gate moves to Work 21. |
 | 3 | Public campaign pages | ✅ Six `/c/[slug]` pages with use-of-funds, appended field notes, donor wall with opt-in anonymity, related causes and campaign-aware checkout. Search/filters move to Work 4. |
-| 4 | Discover & filters | Search, category/country filters, sorting, saved causes (local), skeleton states, SEO metadata per cause. |
+| 4 | Discover & filters | ✅ `/discover` search, theme/country filters, five sorts, local saved causes, skeleton states, empty states and per-cause SEO metadata. URL-persisted filters move to a later polish pass. |
 | 5 | Donation flow upgrade | Impact-tied presets, monthly gift management screen, currency detection, full fee transparency copy, abandoned-gift nudge UI. |
 
 ### Week 2 — Data, identity & trust
