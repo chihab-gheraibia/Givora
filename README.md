@@ -5,7 +5,7 @@
 Givora is a modern international donation platform built as a **white-label SaaS product**: donors get a calm, trustworthy giving experience; organisations get verification, payouts and impact reporting under their own brand. No religious framing, no country-specific positioning, no legacy UML/SQL artifacts.
 
 **Repository:** https://github.com/chihab-gheraibia/Givora  
-**Current milestone:** Work 5 of 30
+**Current milestone:** Work 6 of 30
 
 ---
 
@@ -34,15 +34,15 @@ Givora is a modern international donation platform built as a **white-label SaaS
 | Motion | Framer Motion | Subtle, accessible animation with reduced-motion support. |
 | Icons | Lucide React | Clean, consistent, lightweight. |
 | Package manager | npm (available on this machine) | Zero setup friction; pnpm can be adopted later. |
-| Planned data | PostgreSQL + Drizzle ORM (Work 8) | Relational money/audit data, migrations, type-safe queries. |
+| Data layer | PostgreSQL + Drizzle ORM (Work 6 schema and migrations) | Relational money/audit data, migrations, type-safe queries. Runtime client and DAL land in Work 7. |
 | Planned auth | Auth.js / better-auth (Work 13) | Email OTP + passkeys, guest giving stays possible. |
 | Planned payments | Stripe (cards, wallets, Connect, webhooks) (Work 17) | Proven global rails, KYB, SCA, payouts. |
 | Planned jobs | Postgres-backed queue / Inngest (Work 18) | Receipts, payouts, impact reminders. |
 | Hosting | Vercel (app) + managed Postgres (Work 21) | Fast path to a global edge audience. |
 
-> Work 1 deliberately has **no database**: the product surface is real, the data layer is designed in the 30-day plan and introduced in Work 8.
+> Work 1–5 deliberately had **no database**: the product surface was built first. Work 6 adds the schema and migration SQL only — no runtime connection and no secrets are needed to build the app. The typed client and data access layer arrive in Work 7.
 
-## What exists today (Work 5)
+## What exists today (Work 6)
 
 - `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA).
 - `lib/campaigns.ts` + `app/c/[slug]/page.tsx` — six statically generated public campaign pages (canonical + OpenGraph metadata per cause): legal recipient, verification, use-of-funds allocation, field notes with proof references, donor wall with opt-in anonymity and related causes.
@@ -55,6 +55,8 @@ Givora is a modern international donation platform built as a **white-label SaaS
 - `components/info-page.tsx` — shared editorial page template with sections, FAQ `<details>`, notes and CTAs.
 - `components/contact-form.tsx` — accessible mailto contact form with real labels and role=status feedback.
 - `components/site-header.tsx` — real route links, `aria-current`, mobile menu with `aria-controls`, and a persisted light/dark theme toggle.
+- `db/schema.ts` — Drizzle/PostgreSQL schema: users, organisations, campaigns, monthly_gifts, donations, payouts, ledger_events, verifications and audit_logs. Money is `numeric(14,2)`, guest donations keep `donor_id` null, and the ledger is append-only.
+- `drizzle.config.ts` + `envConfig.ts` + `drizzle/0000_tidy_tarot.sql` — generated migration SQL and `db:generate`, `db:migrate`, `db:studio` scripts. No UML files; no app code imports the schema yet.
 - `components/site-footer.tsx` — every footer item now opens its own full page.
 - `app/not-found.tsx` — full 404 page.
 - `app/layout.tsx` — shared shell: skip link, aurora background, semantic `<main id="main-content">`, header and footer.
@@ -68,6 +70,8 @@ npm install
 npm run dev
 # http://localhost:3000, /discover, /c/school-kits-every-village, /donate?campaign=clean-water-close-home
 ```
+
+Database work is offline by default: `npm run db:generate` regenerates SQL from `db/schema.ts` without a connection. Applying it with `npm run db:migrate` needs `DATABASE_URL` in `.env.local` (see `.env.example`).
 
 ---
 
@@ -89,7 +93,7 @@ npm run dev
 
 | Work | Focus | Deliverable |
 | --- | --- | --- |
-| 6 | Database design | PostgreSQL schema in Drizzle: users, organisations, campaigns, donations, payouts, ledger_events, verifications, audit_logs. No UML files — migration SQL only. |
+| 6 | Database design | ✅ Nine Drizzle tables + generated migration SQL, including `monthly_gifts` for Work 5. Money as `numeric(14,2)`, append-only ledger, polymorphic verification/audit refs. Runtime client moves to Work 7. |
 | 7 | API foundation | Typed route handlers, Zod validation, idempotency keys, rate limiting, error envelope, OpenAPI skeleton. |
 | 8 | Org onboarding | Application form, document upload UI/API, verification review states, legal recipient name + country + purpose captured. |
 | 9 | Auth | Email OTP + passkeys, guest-to-account upgrade, role model (donor / organiser / reviewer / admin), session security. |

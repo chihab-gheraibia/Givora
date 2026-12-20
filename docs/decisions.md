@@ -49,3 +49,17 @@
 - Monthly gifts chosen at checkout are recorded in browser storage with an ID, status, created date and card last four. `/gifts` is a real footer-linked full page where a donor can pause, resume, change the amount or last four, or cancel; cancelled gifts stop future charges without rewriting past gifts.
 - The gift manager clearly states it is a browser-local demo until Work 14 adds instant receipts and magic-link management.
 - Work 5 validation: `npm run lint` and `npm run build` pass; 31 static pages are generated, with `/donate` dynamic and `/gifts` static.
+
+## Work 6
+
+- Read the installed Next.js guides on environment variables, data security and multi-tenancy before writing code. Credentials stay server-side via `process.env`; `envConfig.ts` uses `@next/env`'s `loadEnvConfig` so Drizzle Kit (which runs outside Next) sees the same `.env*` files.
+- Added `drizzle-orm`, `drizzle-kit` and `@next/env` plus `db:generate`, `db:migrate` and `db:studio` scripts. Drizzle Kit 0.31 types require `dbCredentials.url` (not `connectionString`); `generate` stays offline with a harmless local fallback URL.
+- Generated `drizzle/0000_tidy_tarot.sql` plus journal/snapshot metadata from a single typed `db/schema.ts`. No UML or legacy SQL-model artifacts — migration SQL is the source of truth for schema changes.
+- Nine tables: `users`, `organisations`, `campaigns`, `monthly_gifts`, `donations`, `payouts`, `ledger_events`, `verifications`, `audit_logs`. Nine Postgres enums cover roles, verification, campaign/donation/payout/gift states and ledger event types.
+- All money columns are `numeric(14,2)` (FX rate `numeric(18,8)`); no floats. UUID primary keys default to `gen_random_uuid()` (Postgres 13+), while ledger and audit tables use append-only `bigserial`.
+- Guest giving is a first-class constraint: `donations.donor_id` and `monthly_gifts.donor_id` are nullable, while `email`, `anonymous` and `marketing_consent` are explicit columns. `monthly_gifts` persists the Work 5 browser feature ahead of Work 14 receipts.
+- Fee truth is stored, not recomputed: beneficiary amount, optional fee cover, processing fee, 0% platform fee and the charged amount are separate columns, alongside settlement currency, FX rate and timestamp.
+- `verifications` and `audit_logs` use polymorphic subject/target columns instead of fake foreign keys to "one of several tables"; `before`/`after` JSONB captures audit diffs.
+- White-label/tenant columns are deliberately absent: Work 16 will add them in a separate migration, keeping this one single-tenant and reviewable.
+- No route or component imports the schema yet, so the public build still produces the same 31 static pages plus dynamic `/donate`. Typed client and DAL arrive in Work 7.
+- Work 6 validation: `npm run db:generate` reports "No schema changes" on a second run; `npm run lint` and `npm run build` pass. Production dependencies audit clean (four moderate advisories are dev-only drizzle-kit toolchain transitive packages).
