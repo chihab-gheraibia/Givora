@@ -1,0 +1,119 @@
+# Givora — Give better. Together.
+
+> The global giving platform. Transparent, borderless, human.
+
+Givora is a modern international donation platform built as a **white-label SaaS product**: donors get a calm, trustworthy giving experience; organisations get verification, payouts and impact reporting under their own brand. No religious framing, no country-specific positioning, no legacy UML/SQL artifacts.
+
+**Repository:** https://github.com/chihab-gheraibia/donationsapp  
+**Current milestone:** Work 1 of 30
+
+---
+
+## Why Givora? (marketing thinking)
+
+- Short, pronounceable in most languages, works as a verb ("givora a cause"), and has no heavy cultural baggage.
+- Brand promise: **radical transparency without the guilt trip**.
+- Voice: calm, confident, warm. Never guilt-driven, never religious, never localised to one region.
+- Tagline: **Give better. Together.**
+
+## Theme & design direction — “Aurora of Giving”
+
+- Deep midnight canvas (`#070B14`) with aurora gradients: mint `#6FF2C2`, violet `#A78BFA`, coral `#FF8A6B`, gold `#FFD166`.
+- Editorial serif italics (Instrument Serif) against geometric sans (Manrope) for a premium, modern feel.
+- Glass surfaces, fine grain, orbital motion, generous whitespace, 44px+ tap targets.
+- Light “paper” sections for trust/ledger content; dark sections for emotion and discovery.
+- Accessibility: visible focus rings, semantic landmarks, reduced-motion support, no colour-only states.
+
+## Architecture decisions (senior full-stack view)
+
+| Layer | Work 1 choice | Why |
+| --- | --- | --- |
+| Language | TypeScript everywhere | One type system across app, API, jobs and tests. |
+| Web | Next.js 16 App Router + React 19 | SSR/SEO for public campaigns, server actions, edge-ready. |
+| Styling | Tailwind CSS v4 + CSS design tokens | Fast, consistent, themeable for white-label clients. |
+| Motion | Framer Motion | Subtle, accessible animation with reduced-motion support. |
+| Icons | Lucide React | Clean, consistent, lightweight. |
+| Package manager | npm (available on this machine) | Zero setup friction; pnpm can be adopted later. |
+| Planned data | PostgreSQL + Drizzle ORM (Work 8) | Relational money/audit data, migrations, type-safe queries. |
+| Planned auth | Auth.js / better-auth (Work 13) | Email OTP + passkeys, guest giving stays possible. |
+| Planned payments | Stripe (cards, wallets, Connect, webhooks) (Work 17) | Proven global rails, KYB, SCA, payouts. |
+| Planned jobs | Postgres-backed queue / Inngest (Work 18) | Receipts, payouts, impact reminders. |
+| Hosting | Vercel (app) + managed Postgres (Work 21) | Fast path to a global edge audience. |
+
+> Work 1 deliberately has **no database**: the product surface is real, the data layer is designed in the 30-day plan and introduced in Work 8.
+
+## What exists today (Work 1)
+
+- `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA, footer).
+- `app/donate/page.tsx` + `components/donate-flow.tsx` — 3-step calm checkout: amount → donor details → confirmation, fee math shown before submit, tip/fee-cover off by default, guest giving, anonymous option, separate marketing consent, accessible labels and focus states.
+- `components/*` — reusable header/footer/cards/sections for white-label reuse.
+- `app/globals.css` — design tokens, aurora background, glass surfaces, motion + reduced-motion rules.
+- Full 30-day plan below.
+
+### Run locally
+
+```bash
+npm install
+npm run dev
+# http://localhost:3000  and  /donate
+```
+
+---
+
+## The 30-workday plan
+
+> Say **“do work day 2”**, **“do work day 3”**, etc. Each workday builds on the previous one and gets committed + pushed to the repo.
+
+### Week 1 — Foundation & product surface
+
+| Work | Focus | Deliverable |
+| --- | --- | --- |
+| 1 | Brand, architecture, design system, landing + checkout shell | This release: Givora, global positioning, modern stack, polished pages. |
+| 2 | Design system v2 + accessibility pass | Token-driven button/input/card system, dark+light themes, axe/Lighthouse clean, keyboard/screen-reader smoke test. |
+| 3 | Public campaign pages | `/c/[slug]` dynamic route, use-of-funds block, organiser updates, donor wall with opt-in anonymity, related causes. |
+| 4 | Discover & filters | Search, category/country filters, sorting, saved causes (local), skeleton states, SEO metadata per cause. |
+| 5 | Donation flow upgrade | Impact-tied presets, monthly gift management screen, currency detection, full fee transparency copy, abandoned-gift nudge UI. |
+
+### Week 2 — Data, identity & trust
+
+| Work | Focus | Deliverable |
+| --- | --- | --- |
+| 6 | Database design | PostgreSQL schema in Drizzle: users, organisations, campaigns, donations, payouts, ledger_events, verifications, audit_logs. No UML files — migration SQL only. |
+| 7 | API foundation | Typed route handlers, Zod validation, idempotency keys, rate limiting, error envelope, OpenAPI skeleton. |
+| 8 | Org onboarding | Application form, document upload UI/API, verification review states, legal recipient name + country + purpose captured. |
+| 9 | Auth | Email OTP + passkeys, guest-to-account upgrade, role model (donor / organiser / reviewer / admin), session security. |
+| 10 | Admin trust console | Review queue, flagged campaigns, audit log, country/sanctions block list, manual verification actions. |
+
+### Week 3 — Money movement
+
+| Work | Focus | Deliverable |
+| --- | --- | --- |
+| 11 | Stripe integration I | Payment intents, cards + Apple/Google Pay, 3DS/SCA, webhook as source of truth, idempotent donation creation. |
+| 12 | Stripe Connect | KYB-hosted onboarding, payout holds, trigger payouts only after verification, refund flow. |
+| 13 | Multi-currency | Local currency display + manual selector, store charged/settled amounts, FX rate + timestamp, reconciliation export. |
+| 14 | Receipts & notifications | Instant on-screen + email receipt with txn ID, gross/net/fee breakdown, magic-link monthly-gift management. |
+| 15 | Impact ledger | Immutable event timeline, public query by txn ID, organiser proof uploads (photo/receipt), donor timeline. |
+
+### Week 4 — Platform, polish & launch
+
+| Work | Focus | Deliverable |
+| --- | --- | --- |
+| 16 | White-label engine | Tenant table, custom domain/theme/logo, per-tenant copy blocks, feature flags, seeded demo tenant. |
+| 17 | Organiser dashboard | Real-time metrics (conversion, failed payments, payout queue, recurring churn), campaign builder, updates. |
+| 18 | Jobs & reliability | Background workers for receipts/payouts/reminders, retries, dead-letter alerts, health checks. |
+| 19 | Internationalisation | EN/FR/ES/AR UI, locale-aware amounts/dates, RTL layout, translated campaign copy. |
+| 20 | Security & privacy | CSP, CSRF, PII minimisation, retention/deletion flow, secret scanning, dependency audit. |
+| 21 | Testing | Unit tests (Vitest), integration tests (DB + webhooks), E2E donate-to-receipt (Playwright), axe checks. |
+| 22 | Observability & CI/CD | Structured logs, error tracking, uptime checks, GitHub Actions → Vercel preview/production, branch protection. |
+| 23 | Performance | Core Web Vitals pass, image pipeline, caching strategy, bundle budget, edge rendering for public pages. |
+| 24 | Legal & trust pages | Fees & how-it-works, refund policy, privacy/terms, tax-receipt rules explained per issuer, security page. |
+| 25 | Payments hardening | Velocity limits, CAPTCHA on risk, dispute flow, failed-payment recovery emails, reconciliation report. |
+| 26 | Launch content | Press kit, demo video script, landing proof points, organiser case study template, help centre seed. |
+| 27 | Beta cohort | Invite 5 organisations, onboarding calls, instrument activation funnel, collect feedback. |
+| 28 | Bug bash & fixes | Triage beta issues, polish mobile checkout, close accessibility gaps, final fee-copy review. |
+| 29 | Go-live checklist | Production env, DNS, monitoring alerts, runbooks, rollback plan, status page. |
+| 30 | Public launch & handoff | Launch post, repo release/tag, docs handoff, next-quarter roadmap (local payment methods, API, mobile app). |
+
+## Commercial note
+
+Givora is designed to be sold/licensed to organisations that want their own branded giving platform. Work 16 makes white-label a first-class feature; Work 24 makes the commercial/trust story enterprise-ready.
