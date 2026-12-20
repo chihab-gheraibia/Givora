@@ -34,6 +34,7 @@ export type Campaign = {
   summary: string;
   story: string[];
   purpose: string;
+  impactPresets: { amount: number; label: string }[];
   useOfFunds: { label: string; percent: number; detail: string }[];
   facts: { label: string; value: string }[];
   updates: CampaignUpdate[];
@@ -65,6 +66,12 @@ export const campaigns: Campaign[] = [
       "This campaign funds 240 classroom libraries. Every kit is tracked from purchase to handover, with a signed delivery note attached to the payout event.",
     ],
     purpose: "Books, storage and local training for 240 rural classrooms.",
+    impactPresets: [
+      { amount: 25, label: "Five level-appropriate readers" },
+      { amount: 50, label: "One classroom reading crate" },
+      { amount: 100, label: "Half a classroom library" },
+      { amount: 250, label: "A full classroom library setup" },
+    ],
     useOfFunds: [
       { label: "Books and printed readers", percent: 52, detail: "Locally printed, level-appropriate readers in English and Kiswahili." },
       { label: "Storage and classroom crates", percent: 18, detail: "Reusable crates that double as reading corners." },
@@ -115,6 +122,12 @@ export const campaigns: Campaign[] = [
       "Every household connection is logged against a payout event, so a donor can see which installation their gift supported.",
     ],
     purpose: "Two community wells and 180 household filtration units.",
+    impactPresets: [
+      { amount: 25, label: "A contribution to water quality testing" },
+      { amount: 50, label: "One household filtration unit" },
+      { amount: 100, label: "Two household filtration units" },
+      { amount: 250, label: "A water committee training round" },
+    ],
     useOfFunds: [
       { label: "Wells and pipework", percent: 46, detail: "Drilling, casing and distribution lines for two community points." },
       { label: "Household filters", percent: 34, detail: "Ceramic filtration units for 180 households." },
@@ -165,6 +178,12 @@ export const campaigns: Campaign[] = [
       "A tree is only counted as delivered after its second survival check, not on planting day. That rule is written into the ledger.",
     ],
     purpose: "12,000 street trees with three-year survival tracking.",
+    impactPresets: [
+      { amount: 25, label: "Two street trees with guards" },
+      { amount: 50, label: "Five street trees with watering support" },
+      { amount: 100, label: "Ten trees with three-year tracking" },
+      { amount: 250, label: "A month of local steward checks" },
+    ],
     useOfFunds: [
       { label: "Saplings from local nurseries", percent: 44, detail: "Native and climate-tolerant species sourced within each region." },
       { label: "Guards and watering support", percent: 24, detail: "Tree guards, stakes and the first dry-season watering rounds." },
@@ -214,6 +233,12 @@ export const campaigns: Campaign[] = [
       "Each clinic receives a spares kit and a short maintenance session. Follow-up updates record what is still in use six months later.",
     ],
     purpose: "18 hill clinics equipped with reusable diagnostic and cold-chain kits.",
+    impactPresets: [
+      { amount: 25, label: "A contribution to a reusable exam kit" },
+      { amount: 50, label: "A blood-pressure and thermometer set" },
+      { amount: 100, label: "Cold-chain spares for one clinic" },
+      { amount: 250, label: "A full maintenance training session" },
+    ],
     useOfFunds: [
       { label: "Diagnostic kits", percent: 48, detail: "Blood pressure, temperature and examination sets built for field use." },
       { label: "Cold-chain spares", percent: 26, detail: "Replacement parts and temperature loggers for vaccine fridges." },
@@ -263,6 +288,12 @@ export const campaigns: Campaign[] = [
       "Each kitchen publishes a weekly meal count and a volunteer rota rather than a story about 'beneficiaries'. Dignity is part of the design.",
     ],
     purpose: "Four neighbourhood kitchens with six months of ingredient support.",
+    impactPresets: [
+      { amount: 25, label: "A week of staples for one kitchen" },
+      { amount: 50, label: "Serving equipment for a shared kitchen" },
+      { amount: 100, label: "An induction hob contribution" },
+      { amount: 250, label: "Step-free access works for one site" },
+    ],
     useOfFunds: [
       { label: "Kitchen equipment", percent: 50, detail: "Hobs, ovens, safe storage and serving equipment." },
       { label: "Ingredients fund", percent: 30, detail: "Six months of staples purchased from local markets." },
@@ -312,6 +343,12 @@ export const campaigns: Campaign[] = [
       "Routes and visit counts are appended to the ledger. No campaign photo is published without consent from the people in it.",
     ],
     purpose: "Two mobile clinics and six months of fuel and equipment.",
+    impactPresets: [
+      { amount: 25, label: "Fuel for one valley clinic stop" },
+      { amount: 50, label: "A portable examination kit contribution" },
+      { amount: 100, label: "Supplies for one remote clinic visit" },
+      { amount: 250, label: "A day of vehicle repair and inspection" },
+    ],
     useOfFunds: [
       { label: "Vehicle repair", percent: 38, detail: "Engine, brakes, suspension and safety checks for two vans." },
       { label: "Portable equipment", percent: 30, detail: "Examination kits, scales and a portable ultrasound unit." },

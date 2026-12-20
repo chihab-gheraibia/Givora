@@ -38,3 +38,14 @@
 - Saved causes are stored under `givora-saved-campaigns` in `localStorage` via `useSyncExternalStore`, with a stable server snapshot to avoid hydration mismatches. Storage failure is non-fatal and the in-memory list still works.
 - Bookmark toggles use `aria-pressed`, the saved-only view has its own empty state, and result counts are announced with `role="status"` / `aria-live="polite"`.
 - Filters are intentionally session-local for this build; shareable URL query parameters are deferred to a later polish pass so the current route stays fully static.
+
+## Work 5
+
+- Added four illustrative `impactPresets` (amount → outcome) to every campaign in the typed dataset. They appear only at checkout, are labelled as examples rather than guarantees, and fall back to neutral presets on the direct `/donate` route.
+- Checkout currency is detected from `navigator.language` / `Intl` on a first visit, remembered only after a manual change, and the source is explained next to the selector. No silent conversion is implied.
+- Moved checkout state into `lib/checkout-store.ts` with `useSyncExternalStore`: browser storage is hydrated after mount through an external-store event instead of synchronous `setState` in an effect, and a stable server snapshot keeps SSR and hydration identical.
+- Draft persistence stores only non-sensitive fields (campaign, amount, currency, frequency, fee cover, step). Email, display name and card details are never written to `localStorage`. A dismissible “We saved your place” notice explains the restore.
+- Expanded fee copy: 0% platform fee, illustrative 2.9% + 0.30 processing shown before submit, FX disclosure, and an explicit fee-cover contribution that is off by default and never reduces the beneficiary amount.
+- Monthly gifts chosen at checkout are recorded in browser storage with an ID, status, created date and card last four. `/gifts` is a real footer-linked full page where a donor can pause, resume, change the amount or last four, or cancel; cancelled gifts stop future charges without rewriting past gifts.
+- The gift manager clearly states it is a browser-local demo until Work 14 adds instant receipts and magic-link management.
+- Work 5 validation: `npm run lint` and `npm run build` pass; 31 static pages are generated, with `/donate` dynamic and `/gifts` static.

@@ -31,6 +31,7 @@ const groups = [
 
 const secondary = [
   { label: "Help centre", href: "/help" },
+  { label: "Manage monthly gifts", href: "/gifts" },
   { label: "Refunds", href: "/refunds" },
   { label: "Status", href: "/status" },
   { label: "Repository", href: "https://github.com/chihab-gheraibia/Givora" },

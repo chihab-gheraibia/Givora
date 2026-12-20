@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,12 +10,30 @@ import {
   Heart,
   Lock,
   MapPin,
+  RotateCcw,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { campaignMap, campaigns, type Campaign } from "@/lib/campaigns";
+import {
+  beginCheckout,
+  changeCheckoutCurrency,
+  completeCheckout,
+  dismissDraftNotice,
+  getCheckoutSnapshot,
+  getServerCheckoutSnapshot,
+  subscribeCheckout,
+  updateCheckout,
+} from "@/lib/checkout-store";
+import { processingFee, saveMonthlyGift } from "@/lib/gift-storage";
 
-const presets = [25, 50, 100, 250];
 const currencies = ["USD", "EUR", "GBP", "CAD", "AUD"];
+const defaultPresets = [
+  { amount: 25, label: "A small start" },
+  { amount: 50, label: "A practical gift" },
+  { amount: 100, label: "A meaningful contribution" },
+  { amount: 250, label: "A larger impact" },
+];
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function formatIsoDate(value: string) {
@@ -24,30 +42,57 @@ function formatIsoDate(value: string) {
 }
 
 export function DonateFlow({ campaign }: { campaign?: Campaign }) {
-  const [step, setStep] = useState(1);
-  const [campaignSlug, setCampaignSlug] = useState(campaign?.slug ?? "");
-  const [amount, setAmount] = useState(50);
-  const [custom, setCustom] = useState("");
-  const [monthly, setMonthly] = useState(false);
-  const [currency, setCurrency] = useState("USD");
-  const [coverFees, setCoverFees] = useState(false);
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [anonymous, setAnonymous] = useState(false);
-  const [marketing, setMarketing] = useState(false);
-  const [done, setDone] = useState(false);
-  const [txn, setTxn] = useState("GV-2026-PENDING");
+  const state = useSyncExternalStore(subscribeCheckout, getCheckoutSnapshot, getServerCheckoutSnapshot);
+  const {
+    step,
+    campaignSlug,
+    amount,
+    custom,
+    monthly,
+    currency,
+    currencySource,
+    coverFees,
+    email,
+    name,
+    anonymous,
+    marketing,
+    done,
+    txn,
+    draftRestored,
+  } = state;
+
+  useEffect(() => {
+    beginCheckout(campaign?.slug);
+  }, [campaign?.slug]);
 
   const selected = campaignSlug ? campaignMap[campaignSlug] : undefined;
   const base = custom ? Number(custom) || 0 : amount;
-  const processing = Math.round((base * 0.029 + 0.3) * 100) / 100;
+  const processing = processingFee(base);
   const extra = coverFees ? processing : 0;
   const charged = base + extra;
   const net = base;
+  const presets = selected?.impactPresets ?? defaultPresets;
 
   const backHref = selected ? "/c/" + selected.slug : "/";
   const backLabel = selected ? "Back to campaign" : "Back to Givora";
   const cannotContinue = (step === 1 && !selected) || (step === 2 && !email.includes("@"));
+
+  function completeGift() {
+    const id = "GV-2026-" + Date.now().toString(36).slice(-6).toUpperCase();
+
+    if (selected && monthly) {
+      saveMonthlyGift({
+        campaignSlug: selected.slug,
+        email,
+        giftAmount: base,
+        currency,
+        coverFees,
+        last4: "4242",
+      });
+    }
+
+    completeCheckout(id);
+  }
 
   return (
     <div className="container-x py-12 md:py-20">
@@ -55,6 +100,26 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
         <Link href={backHref} className="mb-8 inline-flex items-center gap-2 text-sm text-soft hover:text-mint">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backLabel}
         </Link>
+
+        {draftRestored && !done && (
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-mint/25 bg-mint/10 p-4 text-sm">
+            <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-mint" aria-hidden="true" />
+            <div className="flex-1">
+              <p className="font-extrabold">We saved your place.</p>
+              <p className="mt-1 text-xs text-soft">
+                Your amount, campaign and currency were restored on this device. Email and card details are never saved.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={dismissDraftNotice}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-surface-2"
+              aria-label="Dismiss restored gift notice"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {!done ? (
           <div className="glass rounded-[32px] p-6 md:p-10">
@@ -89,7 +154,7 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
                     id="campaign"
                     className="field"
                     value={campaignSlug}
-                    onChange={(event) => setCampaignSlug(event.target.value)}
+                    onChange={(event) => updateCheckout({ campaignSlug: event.target.value })}
                     required
                   >
                     <option value="">Select a campaign</option>
@@ -119,7 +184,7 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
                       <button
                         key={String(option.v)}
                         type="button"
-                        onClick={() => setMonthly(option.v)}
+                        onClick={() => updateCheckout({ monthly: option.v })}
                         aria-pressed={monthly === option.v}
                         className={"flex-1 rounded-2xl border px-5 py-4 text-sm font-bold transition " + (monthly === option.v ? "border-mint bg-mint/10 text-mint" : "border-subtle bg-surface text-soft hover:bg-surface-2")}
                       >
@@ -130,17 +195,23 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
                 </fieldset>
 
                 <fieldset className="mt-8">
-                  <legend className="mb-4 text-sm font-extrabold">Pick an amount</legend>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <legend className="text-sm font-extrabold">Pick an amount</legend>
+                  <p className="mb-4 mt-1 text-xs text-muted">
+                    {selected ? "Impact labels are typical examples for this campaign, not guarantees." : "Choose a campaign for campaign-specific impact examples."}
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2">
                     {presets.map((preset) => (
                       <button
-                        key={preset}
+                        key={preset.amount}
                         type="button"
-                        onClick={() => { setAmount(preset); setCustom(""); }}
-                        aria-pressed={!custom && amount === preset}
-                        className={"rounded-2xl border px-4 py-5 text-lg font-extrabold transition " + (!custom && amount === preset ? "border-mint bg-mint/10 text-mint" : "border-subtle bg-surface hover:bg-surface-2")}
+                        onClick={() => updateCheckout({ amount: preset.amount, custom: "" })}
+                        aria-pressed={!custom && amount === preset.amount}
+                        className={"rounded-2xl border p-4 text-left transition " + (!custom && amount === preset.amount ? "border-mint bg-mint/10" : "border-subtle bg-surface hover:bg-surface-2")}
                       >
-                        {currency} {preset}
+                        <span className={"block text-lg font-extrabold " + (!custom && amount === preset.amount ? "text-mint" : "")}>
+                          {currency} {preset.amount}
+                        </span>
+                        <span className="mt-1 block text-xs text-soft">{preset.label}</span>
                       </button>
                     ))}
                   </div>
@@ -149,13 +220,20 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="custom-amount" className="mb-2 block text-xs font-bold text-soft">Custom amount</label>
-                    <input id="custom-amount" className="field" inputMode="decimal" placeholder="Enter amount" value={custom} onChange={(event) => setCustom(event.target.value)} />
+                    <input id="custom-amount" className="field" inputMode="decimal" placeholder="Enter amount" value={custom} onChange={(event) => updateCheckout({ custom: event.target.value })} />
                   </div>
                   <div>
                     <label htmlFor="currency" className="mb-2 block text-xs font-bold text-soft">Currency</label>
-                    <select id="currency" className="field" value={currency} onChange={(event) => setCurrency(event.target.value)}>
+                    <select id="currency" className="field" value={currency} onChange={(event) => changeCheckoutCurrency(event.target.value)}>
                       {currencies.map((item) => <option key={item}>{item}</option>)}
                     </select>
+                    <p className="mt-2 text-xs text-muted">
+                      {currencySource === "detected"
+                        ? "Suggested from your browser. Change it any time."
+                        : currencySource === "saved"
+                          ? "Using the currency you chose last time."
+                          : "Your selected currency is saved for next time."}
+                    </p>
                   </div>
                 </div>
 
@@ -168,7 +246,7 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
                     type="button"
                     role="switch"
                     aria-checked={coverFees}
-                    onClick={() => setCoverFees((value) => !value)}
+                    onClick={() => updateCheckout({ coverFees: !coverFees })}
                     className={"relative h-8 w-14 shrink-0 rounded-full transition " + (coverFees ? "bg-mint" : "bg-subtle")}
                     aria-label="Cover processing fees"
                   >
@@ -182,6 +260,16 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
                   <div className="flex justify-between py-1"><span className="text-soft">You cover fees</span><span>{currency} {extra.toFixed(2)}</span></div>
                   <div className="mt-3 flex justify-between border-t border-subtle pt-3 text-base font-extrabold"><span>Charged today</span><span className="text-mint">{currency} {charged.toFixed(2)}</span></div>
                   <p className="mt-3 text-xs text-muted">Beneficiary receives {currency} {net.toFixed(2)}. Givora platform fee on gifts: 0%.</p>
+
+                  <details className="mt-4 border-t border-subtle pt-4">
+                    <summary className="cursor-pointer text-sm font-bold">See the full fee story</summary>
+                    <div className="mt-4 space-y-2 text-xs text-soft">
+                      <p><strong>Platform fee:</strong> 0% on gifts. Organiser subscriptions and white-label licences fund Givora.</p>
+                      <p><strong>Payment processing:</strong> an illustrative 2.9% plus {currency} 0.30 is shown before you confirm. Live rates come from the payment provider.</p>
+                      <p><strong>Currency conversion:</strong> when conversion is needed, the charged currency, settlement amount, FX rate and timestamp are stored and displayed.</p>
+                      <p><strong>Optional contribution:</strong> fee cover is off by default, can be declined in one click, and never reduces the beneficiary amount.</p>
+                    </div>
+                  </details>
                 </div>
               </div>
             )}
@@ -189,24 +277,29 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
             {step === 2 && (
               <div>
                 <h2 className="text-xl font-extrabold">Your details</h2>
-                <p className="mt-2 text-sm text-soft">Guest giving is supported. No account needed.</p>
+                <p className="mt-2 text-sm text-soft">Guest giving is supported. No account needed, and this draft never stores your email.</p>
                 <div className="mt-7 space-y-5">
                   <div>
                     <label htmlFor="email" className="mb-2 block text-sm font-bold">Email for your receipt <span className="text-coral">*</span></label>
-                    <input id="email" type="email" required className="field" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+                    <input id="email" type="email" required className="field" placeholder="you@example.com" value={email} onChange={(event) => updateCheckout({ email: event.target.value })} />
                   </div>
                   <div>
                     <label htmlFor="name" className="mb-2 block text-sm font-bold">Display name {anonymous && "(optional)"}</label>
-                    <input id="name" className="field" placeholder="How should we thank you?" value={name} disabled={anonymous} onChange={(event) => setName(event.target.value)} />
+                    <input id="name" className="field" placeholder="How should we thank you?" value={name} disabled={anonymous} onChange={(event) => updateCheckout({ name: event.target.value })} />
                   </div>
                   <label className="flex items-center gap-3 text-sm text-soft">
-                    <input type="checkbox" className="h-5 w-5 accent-[var(--mint)]" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
+                    <input type="checkbox" className="h-5 w-5 accent-[var(--mint)]" checked={anonymous} onChange={(event) => updateCheckout({ anonymous: event.target.checked })} />
                     Give anonymously on the donor wall
                   </label>
                   <label className="flex items-start gap-3 text-sm text-soft">
-                    <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[var(--mint)]" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} />
+                    <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[var(--mint)]" checked={marketing} onChange={(event) => updateCheckout({ marketing: event.target.checked })} />
                     <span>Send me occasional impact stories. Separate from your receipt; unsubscribe anytime. <span className="text-muted">(unchecked by default)</span></span>
                   </label>
+                  {monthly && (
+                    <p className="rounded-2xl border border-mint/25 bg-mint/10 p-4 text-xs text-soft">
+                      Monthly gifts can be paused, changed or cancelled from <Link href="/gifts" className="font-bold text-mint underline">the gift manager</Link>. Past gifts are never silently reversed.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -231,19 +324,23 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
             )}
 
             <div className="mt-10 flex items-center justify-between gap-3">
-              <button type="button" onClick={() => setStep((value) => Math.max(1, value - 1))} disabled={step === 1} className="btn btn-ghost btn-sm disabled:opacity-40">
+              <button type="button" onClick={() => updateCheckout({ step: Math.max(1, step - 1) })} disabled={step === 1} className="btn btn-ghost btn-sm disabled:opacity-40">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
               </button>
               {step < 3 ? (
-                <button type="button" onClick={() => setStep((value) => value + 1)} disabled={cannotContinue} className="btn btn-primary disabled:opacity-40">
+                <button type="button" onClick={() => updateCheckout({ step: step + 1 })} disabled={cannotContinue} className="btn btn-primary disabled:opacity-40">
                   Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : (
-                <button type="button" onClick={() => { setTxn("GV-2026-" + Date.now().toString(36).slice(-6).toUpperCase()); setDone(true); }} className="btn btn-primary">
+                <button type="button" onClick={completeGift} className="btn btn-primary">
                   Give {currency} {charged.toFixed(2)} <Heart className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
+
+            <p className="mt-5 flex items-center justify-center gap-2 text-xs text-muted">
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Your place is saved on this device. No email or payment details are stored in the draft.
+            </p>
           </div>
         ) : (
           <div className="glass rounded-[32px] p-10 text-center">
@@ -255,8 +352,10 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
               <div className="flex justify-between py-1"><span className="text-muted">Charged</span><span>{currency} {charged.toFixed(2)}</span></div>
               <div className="flex justify-between py-1"><span className="text-muted">Beneficiary receives</span><span className="text-mint">{currency} {net.toFixed(2)}</span></div>
               {selected && <div className="flex justify-between py-1"><span className="text-muted">Campaign</span><span className="text-right font-bold">{selected.title}</span></div>}
+              {monthly && <div className="flex justify-between py-1"><span className="text-muted">Frequency</span><span className="font-bold">Monthly</span></div>}
             </div>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {monthly && <Link href="/gifts" className="btn btn-ghost">Manage monthly gift</Link>}
               {selected && <Link href={"/c/" + selected.slug} className="btn btn-ghost">View campaign</Link>}
               <Link href="/" className="btn btn-primary">Back to Givora</Link>
             </div>
