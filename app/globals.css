@@ -41,6 +41,7 @@
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
   --color-violet: var(--violet);
   --color-coral: var(--coral);
   --color-gold: var(--gold);
@@ -69,6 +70,7 @@ button { font: inherit; }
 .text-muted { color: var(--muted); }
 .bg-surface { background: var(--surface); }
 .bg-surface-2 { background: var(--surface-2); }
+.bg-subtle { background: var(--border); }
 .border-subtle { border-color: var(--border); }
 .hover\:bg-surface:hover { background: var(--surface); }
 .hover\:bg-surface-2:hover { background: var(--surface-2); }

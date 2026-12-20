@@ -2,13 +2,30 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Heart, Lock, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  Heart,
+  Lock,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
+import { campaignMap, campaigns, type Campaign } from "@/lib/campaigns";
 
 const presets = [25, 50, 100, 250];
 const currencies = ["USD", "EUR", "GBP", "CAD", "AUD"];
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function DonateFlow() {
+function formatIsoDate(value: string) {
+  const [year, month, day] = value.split("-");
+  return `${Number(day)} ${months[Number(month) - 1]} ${year}`;
+}
+
+export function DonateFlow({ campaign }: { campaign?: Campaign }) {
   const [step, setStep] = useState(1);
+  const [campaignSlug, setCampaignSlug] = useState(campaign?.slug ?? "");
   const [amount, setAmount] = useState(50);
   const [custom, setCustom] = useState("");
   const [monthly, setMonthly] = useState(false);
@@ -21,49 +38,92 @@ export function DonateFlow() {
   const [done, setDone] = useState(false);
   const [txn, setTxn] = useState("GV-2026-PENDING");
 
+  const selected = campaignSlug ? campaignMap[campaignSlug] : undefined;
   const base = custom ? Number(custom) || 0 : amount;
   const processing = Math.round((base * 0.029 + 0.3) * 100) / 100;
   const extra = coverFees ? processing : 0;
   const charged = base + extra;
   const net = base;
+
+  const backHref = selected ? "/c/" + selected.slug : "/";
+  const backLabel = selected ? "Back to campaign" : "Back to Givora";
+  const cannotContinue = (step === 1 && !selected) || (step === 2 && !email.includes("@"));
+
   return (
     <div className="container-x py-12 md:py-20">
       <div className="mx-auto max-w-3xl">
-        <Link href="/" className="mb-8 inline-flex items-center gap-2 text-sm text-[#9aa7ba] hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> Back to Givora
+        <Link href={backHref} className="mb-8 inline-flex items-center gap-2 text-sm text-soft hover:text-mint">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backLabel}
         </Link>
 
         {!done ? (
           <div className="glass rounded-[32px] p-6 md:p-10">
-            <div className="mb-9 flex items-center justify-between">
+            <div className="mb-9 flex items-start justify-between gap-4">
               <div>
                 <p className="eyebrow">Calm checkout</p>
-                <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">Give to <span className="serif-italic text-mint">Waterline</span></h1>
-                <p className="mt-2 text-sm text-[#95a2b6]">Clean water points · Peru · Verified organisation</p>
+                <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
+                  Give to <span className="serif-italic text-mint">{selected ? selected.org : "a verified cause"}</span>
+                </h1>
+                <p className="mt-2 text-sm text-soft">
+                  {selected
+                    ? `${selected.title} · ${selected.country} · Verified organisation`
+                    : "Choose a campaign below to see its legal recipient and use of funds."}
+                </p>
               </div>
-              <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-3 py-1 text-xs font-bold text-mint sm:inline">Step {step} / 3</span>
+              <span className="hidden shrink-0 rounded-full border border-mint/25 bg-mint/10 px-3 py-1 text-xs font-bold text-mint sm:inline">
+                Step {step} / 3
+              </span>
             </div>
 
             <div className="mb-9 flex gap-2" aria-hidden="true">
               {[1, 2, 3].map((n) => (
-                <span key={n} className={"h-1.5 flex-1 rounded-full " + (n <= step ? "bg-mint" : "bg-white/10")} />
+                <span key={n} className={"h-1.5 flex-1 rounded-full " + (n <= step ? "bg-mint" : "bg-subtle")} />
               ))}
             </div>
 
             {step === 1 && (
               <div>
-                <fieldset>
+                <div>
+                  <label htmlFor="campaign" className="mb-2 block text-sm font-extrabold">Choose a verified campaign <span className="text-coral">*</span></label>
+                  <select
+                    id="campaign"
+                    className="field"
+                    value={campaignSlug}
+                    onChange={(event) => setCampaignSlug(event.target.value)}
+                    required
+                  >
+                    <option value="">Select a campaign</option>
+                    {campaigns.map((item) => (
+                      <option key={item.slug} value={item.slug}>{item.title} — {item.org}</option>
+                    ))}
+                  </select>
+                  {selected ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-mint">
+                        <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verified {formatIsoDate(selected.verified)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-coral" aria-hidden="true" /> {selected.location}
+                      </span>
+                      <Link href={"/c/" + selected.slug} className="underline hover:text-mint">Read use of funds</Link>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-muted">No campaign is preselected. You can change this until you confirm.</p>
+                  )}
+                </div>
+
+                <fieldset className="mt-8">
                   <legend className="mb-4 text-sm font-extrabold">Choose frequency</legend>
                   <div className="flex gap-3">
-                    {[{ v: false, l: "One-time" }, { v: true, l: "Monthly" }].map((o) => (
+                    {[{ v: false, l: "One-time" }, { v: true, l: "Monthly" }].map((option) => (
                       <button
-                        key={String(o.v)}
+                        key={String(option.v)}
                         type="button"
-                        onClick={() => setMonthly(o.v)}
-                        aria-pressed={monthly === o.v}
-                        className={"flex-1 rounded-2xl border px-5 py-4 text-sm font-bold transition " + (monthly === o.v ? "border-mint bg-mint/10 text-mint" : "border-white/12 bg-white/4 text-[#aeb9ca]")}
+                        onClick={() => setMonthly(option.v)}
+                        aria-pressed={monthly === option.v}
+                        className={"flex-1 rounded-2xl border px-5 py-4 text-sm font-bold transition " + (monthly === option.v ? "border-mint bg-mint/10 text-mint" : "border-subtle bg-surface text-soft hover:bg-surface-2")}
                       >
-                        {o.l}
+                        {option.l}
                       </button>
                     ))}
                   </div>
@@ -72,15 +132,15 @@ export function DonateFlow() {
                 <fieldset className="mt-8">
                   <legend className="mb-4 text-sm font-extrabold">Pick an amount</legend>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {presets.map((p) => (
+                    {presets.map((preset) => (
                       <button
-                        key={p}
+                        key={preset}
                         type="button"
-                        onClick={() => { setAmount(p); setCustom(""); }}
-                        aria-pressed={!custom && amount === p}
-                        className={"rounded-2xl border px-4 py-5 text-lg font-extrabold transition " + (!custom && amount === p ? "border-mint bg-mint/10 text-mint" : "border-white/12 bg-white/4 hover:border-white/25")}
+                        onClick={() => { setAmount(preset); setCustom(""); }}
+                        aria-pressed={!custom && amount === preset}
+                        className={"rounded-2xl border px-4 py-5 text-lg font-extrabold transition " + (!custom && amount === preset ? "border-mint bg-mint/10 text-mint" : "border-subtle bg-surface hover:bg-surface-2")}
                       >
-                        {currency} {p}
+                        {currency} {preset}
                       </button>
                     ))}
                   </div>
@@ -88,33 +148,40 @@ export function DonateFlow() {
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="custom-amount" className="mb-2 block text-xs font-bold text-[#95a2b6]">Custom amount</label>
-                    <input id="custom-amount" className="field" inputMode="decimal" placeholder="Enter amount" value={custom} onChange={(e) => setCustom(e.target.value)} />
+                    <label htmlFor="custom-amount" className="mb-2 block text-xs font-bold text-soft">Custom amount</label>
+                    <input id="custom-amount" className="field" inputMode="decimal" placeholder="Enter amount" value={custom} onChange={(event) => setCustom(event.target.value)} />
                   </div>
                   <div>
-                    <label htmlFor="currency" className="mb-2 block text-xs font-bold text-[#95a2b6]">Currency</label>
-                    <select id="currency" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-                      {currencies.map((c) => <option key={c}>{c}</option>)}
+                    <label htmlFor="currency" className="mb-2 block text-xs font-bold text-soft">Currency</label>
+                    <select id="currency" className="field" value={currency} onChange={(event) => setCurrency(event.target.value)}>
+                      {currencies.map((item) => <option key={item}>{item}</option>)}
                     </select>
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between rounded-2xl border border-white/10 bg-white/4 p-4">
+                <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-subtle bg-surface p-4">
                   <div>
                     <p className="text-sm font-bold">Cover processing fees</p>
-                    <p className="text-xs text-[#8f9cb0]">Optional · {currency} {processing.toFixed(2)} · off by default</p>
+                    <p className="text-xs text-muted">Optional · {currency} {processing.toFixed(2)} · off by default</p>
                   </div>
-                  <button type="button" role="switch" aria-checked={coverFees} onClick={() => setCoverFees((v) => !v)} className={"relative h-7 w-12 rounded-full transition " + (coverFees ? "bg-mint" : "bg-white/15")}>
-                    <span className={"absolute top-1 h-5 w-5 rounded-full bg-white transition " + (coverFees ? "left-6" : "left-1")} />
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={coverFees}
+                    onClick={() => setCoverFees((value) => !value)}
+                    className={"relative h-8 w-14 shrink-0 rounded-full transition " + (coverFees ? "bg-mint" : "bg-subtle")}
+                    aria-label="Cover processing fees"
+                  >
+                    <span className={"absolute top-1 h-6 w-6 rounded-full transition " + (coverFees ? "left-7 bg-mint-ink" : "left-1 bg-surface-2")} />
                   </button>
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-5 text-sm">
-                  <div className="flex justify-between py-1"><span className="text-[#95a2b6]">Your gift</span><span>{currency} {base.toFixed(2)}</span></div>
-                  <div className="flex justify-between py-1"><span className="text-[#95a2b6]">Payment processing</span><span>{currency} {processing.toFixed(2)}</span></div>
-                  <div className="flex justify-between py-1"><span className="text-[#95a2b6]">You cover fees</span><span>{currency} {extra.toFixed(2)}</span></div>
-                  <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-base font-extrabold"><span>Charged today</span><span className="text-mint">{currency} {charged.toFixed(2)}</span></div>
-                  <p className="mt-3 text-xs text-[#8f9cb0]">Beneficiary receives {currency} {net.toFixed(2)}. Givora platform fee on gifts: 0%.</p>
+                <div className="mt-6 rounded-2xl border border-subtle bg-surface p-5 text-sm">
+                  <div className="flex justify-between py-1"><span className="text-soft">Your gift</span><span>{currency} {base.toFixed(2)}</span></div>
+                  <div className="flex justify-between py-1"><span className="text-soft">Payment processing</span><span>{currency} {processing.toFixed(2)}</span></div>
+                  <div className="flex justify-between py-1"><span className="text-soft">You cover fees</span><span>{currency} {extra.toFixed(2)}</span></div>
+                  <div className="mt-3 flex justify-between border-t border-subtle pt-3 text-base font-extrabold"><span>Charged today</span><span className="text-mint">{currency} {charged.toFixed(2)}</span></div>
+                  <p className="mt-3 text-xs text-muted">Beneficiary receives {currency} {net.toFixed(2)}. Givora platform fee on gifts: 0%.</p>
                 </div>
               </div>
             )}
@@ -122,23 +189,23 @@ export function DonateFlow() {
             {step === 2 && (
               <div>
                 <h2 className="text-xl font-extrabold">Your details</h2>
-                <p className="mt-2 text-sm text-[#95a2b6]">Guest giving is supported. No account needed.</p>
+                <p className="mt-2 text-sm text-soft">Guest giving is supported. No account needed.</p>
                 <div className="mt-7 space-y-5">
                   <div>
                     <label htmlFor="email" className="mb-2 block text-sm font-bold">Email for your receipt <span className="text-coral">*</span></label>
-                    <input id="email" type="email" required className="field" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                    <input id="email" type="email" required className="field" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
                   </div>
                   <div>
                     <label htmlFor="name" className="mb-2 block text-sm font-bold">Display name {anonymous && "(optional)"}</label>
-                    <input id="name" className="field" placeholder="How should we thank you?" value={name} disabled={anonymous} onChange={(e) => setName(e.target.value)} />
+                    <input id="name" className="field" placeholder="How should we thank you?" value={name} disabled={anonymous} onChange={(event) => setName(event.target.value)} />
                   </div>
-                  <label className="flex items-center gap-3 text-sm text-[#c4cedd]">
-                    <input type="checkbox" className="h-5 w-5 accent-[#6ff2c2]" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+                  <label className="flex items-center gap-3 text-sm text-soft">
+                    <input type="checkbox" className="h-5 w-5 accent-[var(--mint)]" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
                     Give anonymously on the donor wall
                   </label>
-                  <label className="flex items-start gap-3 text-sm text-[#c4cedd]">
-                    <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#6ff2c2]" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
-                    <span>Send me occasional impact stories. Separate from your receipt; unsubscribe anytime. <span className="text-[#7f8ba0]">(unchecked by default)</span></span>
+                  <label className="flex items-start gap-3 text-sm text-soft">
+                    <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[var(--mint)]" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} />
+                    <span>Send me occasional impact stories. Separate from your receipt; unsubscribe anytime. <span className="text-muted">(unchecked by default)</span></span>
                   </label>
                 </div>
               </div>
@@ -147,47 +214,52 @@ export function DonateFlow() {
             {step === 3 && (
               <div>
                 <h2 className="text-xl font-extrabold">Confirm your gift</h2>
-                <p className="mt-2 text-sm text-[#95a2b6]">Payment rails connect in Work 17. Today this is a transparent simulation.</p>
-                <div className="mt-7 rounded-2xl border border-white/10 bg-white/4 p-6">
-                  <div className="flex items-center justify-between"><span className="text-[#95a2b6]">Recipient</span><span className="font-bold">Waterline · Peru</span></div>
-                  <div className="mt-3 flex items-center justify-between"><span className="text-[#95a2b6]">Frequency</span><span className="font-bold">{monthly ? "Monthly" : "One-time"}</span></div>
-                  <div className="mt-3 flex items-center justify-between"><span className="text-[#95a2b6]">Charged</span><span className="font-bold">{currency} {charged.toFixed(2)}</span></div>
-                  <div className="mt-3 flex items-center justify-between"><span className="text-[#95a2b6]">To beneficiary</span><span className="font-bold text-mint">{currency} {net.toFixed(2)}</span></div>
+                <p className="mt-2 text-sm text-soft">Payment rails connect in Work 17. Today this is a transparent simulation.</p>
+                <div className="mt-7 rounded-2xl border border-subtle bg-surface p-6">
+                  <div className="flex items-center justify-between gap-4"><span className="text-soft">Recipient</span><span className="text-right font-bold">{selected ? `${selected.org} · ${selected.country}` : "—"}</span></div>
+                  <div className="mt-3 flex items-center justify-between gap-4"><span className="text-soft">Campaign</span><span className="text-right font-bold">{selected?.title ?? "—"}</span></div>
+                  <div className="mt-3 flex items-center justify-between gap-4"><span className="text-soft">Frequency</span><span className="font-bold">{monthly ? "Monthly" : "One-time"}</span></div>
+                  <div className="mt-3 flex items-center justify-between gap-4"><span className="text-soft">Charged</span><span className="font-bold">{currency} {charged.toFixed(2)}</span></div>
+                  <div className="mt-3 flex items-center justify-between gap-4"><span className="text-soft">To beneficiary</span><span className="font-bold text-mint">{currency} {net.toFixed(2)}</span></div>
                 </div>
-                <div className="mt-6 space-y-3 text-sm text-[#aeb9ca]">
-                  <p className="flex gap-3"><ShieldCheck className="h-5 w-5 shrink-0 text-mint" /> Organisation verified 14 days ago. Payout within 48 hours after delivery confirmation.</p>
-                  <p className="flex gap-3"><Lock className="h-5 w-5 shrink-0 text-violet" /> Card data never touches Givora servers. 3DS/SCA handled by our payment partner.</p>
-                  <p className="flex gap-3"><Heart className="h-5 w-5 shrink-0 text-coral" /> Refund policy: full refund within 30 days if campaign is cancelled.</p>
+                <div className="mt-6 space-y-3 text-sm text-soft">
+                  <p className="flex gap-3"><ShieldCheck className="h-5 w-5 shrink-0 text-mint" aria-hidden="true" /> {selected ? `Organisation verified ${formatIsoDate(selected.verified)}.` : "Organisation verification is checked before payout."} Payout within 48 hours after delivery confirmation.</p>
+                  <p className="flex gap-3"><Lock className="h-5 w-5 shrink-0 text-violet" aria-hidden="true" /> Card data never touches Givora servers. 3DS/SCA handled by our payment partner.</p>
+                  <p className="flex gap-3"><Heart className="h-5 w-5 shrink-0 text-coral" aria-hidden="true" /> Refund policy: full refund within 30 days if campaign is cancelled.</p>
                 </div>
               </div>
             )}
 
             <div className="mt-10 flex items-center justify-between gap-3">
-              <button type="button" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1} className="btn btn-ghost btn-sm disabled:opacity-40">
-                <ArrowLeft className="h-4 w-4" /> Back
+              <button type="button" onClick={() => setStep((value) => Math.max(1, value - 1))} disabled={step === 1} className="btn btn-ghost btn-sm disabled:opacity-40">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
               </button>
               {step < 3 ? (
-                <button type="button" onClick={() => setStep((s) => s + 1)} disabled={step === 2 && !email.includes("@")} className="btn btn-primary disabled:opacity-40">
-                  Continue <ArrowRight className="h-4 w-4" />
+                <button type="button" onClick={() => setStep((value) => value + 1)} disabled={cannotContinue} className="btn btn-primary disabled:opacity-40">
+                  Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : (
                 <button type="button" onClick={() => { setTxn("GV-2026-" + Date.now().toString(36).slice(-6).toUpperCase()); setDone(true); }} className="btn btn-primary">
-                  Give {currency} {charged.toFixed(2)} <Heart className="h-4 w-4" />
+                  Give {currency} {charged.toFixed(2)} <Heart className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
         ) : (
           <div className="glass rounded-[32px] p-10 text-center">
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-mint/15 text-mint"><Check className="h-8 w-8" /></span>
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-mint/15 text-mint"><Check className="h-8 w-8" aria-hidden="true" /></span>
             <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Thank you. Good is on its way.</h1>
-            <p className="mt-3 text-sm text-[#a9b5c7]">A receipt is on its way to {email || "your inbox"}. Your impact timeline updates as the organisation reports delivery.</p>
-            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-black/20 p-5 text-left text-sm">
-              <div className="flex justify-between py-1"><span className="text-[#8f9cb0]">Transaction ID</span><span className="font-mono font-bold">{txn}</span></div>
-              <div className="flex justify-between py-1"><span className="text-[#8f9cb0]">Charged</span><span>{currency} {charged.toFixed(2)}</span></div>
-              <div className="flex justify-between py-1"><span className="text-[#8f9cb0]">Beneficiary receives</span><span className="text-mint">{currency} {net.toFixed(2)}</span></div>
+            <p className="mt-3 text-sm text-soft">A receipt is on its way to {email || "your inbox"}. Your impact timeline updates as {selected ? selected.org : "the organisation"} reports delivery.</p>
+            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-subtle bg-surface p-5 text-left text-sm">
+              <div className="flex justify-between py-1"><span className="text-muted">Transaction ID</span><span className="font-mono font-bold">{txn}</span></div>
+              <div className="flex justify-between py-1"><span className="text-muted">Charged</span><span>{currency} {charged.toFixed(2)}</span></div>
+              <div className="flex justify-between py-1"><span className="text-muted">Beneficiary receives</span><span className="text-mint">{currency} {net.toFixed(2)}</span></div>
+              {selected && <div className="flex justify-between py-1"><span className="text-muted">Campaign</span><span className="text-right font-bold">{selected.title}</span></div>}
             </div>
-            <Link href="/" className="btn btn-ghost mt-8">Back to Givora</Link>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {selected && <Link href={"/c/" + selected.slug} className="btn btn-ghost">View campaign</Link>}
+              <Link href="/" className="btn btn-primary">Back to Givora</Link>
+            </div>
           </div>
         )}
       </div>

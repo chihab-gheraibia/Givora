@@ -6,6 +6,7 @@ import { ContactForm } from "@/components/contact-form";
 import { InfoPage } from "@/components/info-page";
 import { OrganisationCTA } from "@/components/organisation-cta";
 import { TransparencyLedger } from "@/components/transparency-ledger";
+import { campaigns } from "@/lib/campaigns";
 import { sitePageMap, sitePages } from "@/lib/site-pages";
 
 export const dynamicParams = false;
@@ -34,7 +35,7 @@ export async function generateMetadata({
 function PageExtra({ slug }: { slug: string }): ReactNode {
   switch (slug) {
     case "discover":
-      return <CauseGrid />;
+      return <CauseGrid limit={campaigns.length} />;
     case "how-it-works":
     case "transparency":
       return <TransparencyLedger />;

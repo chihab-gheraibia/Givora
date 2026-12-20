@@ -5,7 +5,7 @@
 Givora is a modern international donation platform built as a **white-label SaaS product**: donors get a calm, trustworthy giving experience; organisations get verification, payouts and impact reporting under their own brand. No religious framing, no country-specific positioning, no legacy UML/SQL artifacts.
 
 **Repository:** https://github.com/chihab-gheraibia/Givora  
-**Current milestone:** Work 2 of 30
+**Current milestone:** Work 3 of 30
 
 ---
 
@@ -42,10 +42,12 @@ Givora is a modern international donation platform built as a **white-label SaaS
 
 > Work 1 deliberately has **no database**: the product surface is real, the data layer is designed in the 30-day plan and introduced in Work 8.
 
-## What exists today (Work 2)
+## What exists today (Work 3)
 
 - `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA).
-- `app/donate/page.tsx` + `components/donate-flow.tsx` — 3-step calm checkout: amount → donor details → confirmation, fee math shown before submit, tip/fee-cover off by default, guest giving, anonymous option, separate marketing consent.
+- `lib/campaigns.ts` + `app/c/[slug]/page.tsx` — six statically generated public campaign pages: legal recipient, verification, use-of-funds allocation, field notes with proof references, donor wall with opt-in anonymity and related causes.
+- `components/cause-card.tsx` — cards link to their own `/c/[slug]` detail page and to a campaign-aware `/donate?campaign=…` checkout.
+- `app/donate/page.tsx` + `components/donate-flow.tsx` — 3-step calm checkout with explicit campaign selection, legal recipient and verification date, full fee math before submit, fee-cover off by default, guest giving, anonymous option and separate marketing consent.
 - `app/[slug]/page.tsx` + `lib/site-pages.ts` — **20 full pages, not anchors**: `/about`, `/careers`, `/press`, `/contact`, `/privacy`, `/terms`, `/cookies`, `/security`, `/help`, `/fees`, `/refunds`, `/discover`, `/how-it-works`, `/transparency`, `/organisations`, `/verify`, `/toolkit`, `/pricing`, `/stories`, `/status`.
 - `components/info-page.tsx` — shared editorial page template with sections, FAQ `<details>`, notes and CTAs.
 - `components/contact-form.tsx` — accessible mailto contact form with real labels and role=status feedback.
@@ -53,7 +55,7 @@ Givora is a modern international donation platform built as a **white-label SaaS
 - `components/site-footer.tsx` — every footer item now opens its own full page.
 - `app/not-found.tsx` — full 404 page.
 - `app/layout.tsx` — shared shell: skip link, aurora background, semantic `<main id="main-content">`, header and footer.
-- `app/globals.css` — token-driven light/dark themes, 44px+ tap targets, visible focus, reduced-motion support.
+- `app/globals.css` — token-driven light/dark themes, 44px+ tap targets, visible focus, reduced-motion support, reusable progress/subtle-surface tokens.
 - Full 30-day plan below.
 
 ### Run locally
@@ -61,7 +63,7 @@ Givora is a modern international donation platform built as a **white-label SaaS
 ```bash
 npm install
 npm run dev
-# http://localhost:3000  and  /donate
+# http://localhost:3000, /discover, /c/school-kits-every-village, /donate?campaign=clean-water-close-home
 ```
 
 ---
@@ -76,7 +78,7 @@ npm run dev
 | --- | --- | --- |
 | 1 | Brand, architecture, design system, landing + checkout shell | This release: Givora, global positioning, modern stack, polished pages. |
 | 2 | Design system v2 + full-page navigation + accessibility pass | ✅ Light/dark theme tokens, skip link, focus states, 20 real full pages for every nav/footer link, accessible contact form, custom 404. Automated axe/Lighthouse gate moves to Work 21. |
-| 3 | Public campaign pages | `/c/[slug]` dynamic route, use-of-funds block, organiser updates, donor wall with opt-in anonymity, related causes. |
+| 3 | Public campaign pages | ✅ Six `/c/[slug]` pages with use-of-funds, appended field notes, donor wall with opt-in anonymity, related causes and campaign-aware checkout. Search/filters move to Work 4. |
 | 4 | Discover & filters | Search, category/country filters, sorting, saved causes (local), skeleton states, SEO metadata per cause. |
 | 5 | Donation flow upgrade | Impact-tied presets, monthly gift management screen, currency detection, full fee transparency copy, abandoned-gift nudge UI. |
 

@@ -18,3 +18,13 @@
 - Accessibility: `aria-current` on active navigation, `aria-expanded`/`aria-controls` on mobile menu, labelled form fields, native `<details>` FAQ, `role="status"` confirmation, custom 404.
 - Legal/trust copy is explicit draft v0.2 with honest “in build” notes; no claims that payments or databases already exist.
 - Automated axe/Lighthouse gate remains planned for Work 21; this work did manual semantic and keyboard-oriented checks plus `npm run build` and `npm run lint`.
+
+## Work 3
+
+- Added `lib/campaigns.ts` as a single typed illustrative dataset reused by cards, `/discover`, campaign detail pages and checkout. Still no database; this keeps names, amounts, verification dates and recipient facts consistent across the product.
+- Created `app/c/[slug]/page.tsx` with `generateStaticParams()` and `generateMetadata()`; six campaign pages are statically generated with canonical + OpenGraph metadata.
+- Campaign pages show legal recipient, verification date, recheck date, purpose of funds, allocation percentages, appended field notes with proof references, opt-in donor wall and related causes.
+- Cause cards now open the detail page by default; the donation arrow carries `?campaign=<slug>` so the checkout never guesses the recipient.
+- Checkout requires explicit campaign selection on direct `/donate`, displays verification date and legal recipient, and supports changing the campaign before confirmation. Fee cover remains off by default; guest giving, anonymity and separate marketing consent are preserved.
+- Dates are formatted without locale/timezone drift in the client checkout; no preselected campaign or tip is injected.
+- Work 4 will add search, category/country filters, sorting and locally saved causes on top of this shared dataset.
