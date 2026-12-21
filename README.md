@@ -79,7 +79,7 @@ npm run dev
 
 Database work is offline by default: `npm run db:generate` regenerates SQL from `db/schema.ts` without a connection. Applying it with `npm run db:migrate` needs `DATABASE_URL` in `.env.local` (see `.env.example`).
 
-API surface: `/api/health`, `/api/campaigns?q=…&tag=…&country=…&sort=…&limit=…&offset=…`, `/api/campaigns/<slug>`, `POST /api/donations` (requires an `Idempotency-Key` header), `POST /api/uploads`, `POST /api/organisation-applications`, `GET /api/organisation-applications/<reference>?token=…` and `/api/openapi.json`.
+API surface: `/api/health`, `/api/campaigns?q=…&tag=…&country=…&sort=…&limit=…&offset=…`, `/api/campaigns/<slug>`, `POST /api/donations` (requires an `Idempotency-Key` header), `POST /api/uploads`, `POST /api/organisation-applications`, `GET /api/organisation-applications/<reference>?token=…` and `/api/openapi.json`. The status page receives its private token in a URL fragment, not a query string.
 
 ---
 

@@ -86,4 +86,8 @@
 - Kept the Work 8 DAL promise: `data/campaigns.ts` now exposes typed active-campaign queries and `/api/campaigns`/`/api/campaigns/[slug]` read from Postgres when `DATABASE_URL` is set, otherwise they fall back to the illustrative dataset. The build still needs no database.
 - Updated the footer and organisation CTAs to link to the real application/status pages, and extended the OpenAPI skeleton to v0.8.0 with the new org endpoints and schema.
 - Smoke-tested against `next start`: uploads 201 with digests, bad magic bytes 400, application 201, idempotent replay 201 with the same reference, status 200, wrong token 404, campaign source `illustrative-dataset`.
-- Work 8 validation: `npm run lint` and `npm run build` pass; 33 static pages, 8 dynamic API routes, dynamic `/donate`.
+- Hardened the intake after the first smoke pass: `resolveUploads` now checks the submitted token, kind, name, size and digest against the upload record before consuming it, so a supporting file cannot be relabelled as a required document; duplicate tokens are rejected and consumed uploads no longer count towards the per-intake limit.
+- The status handoff uses a URL fragment (`#reference=…&token=…`) rather than a query string, so the private view token is not sent in the page request, Referer header or access log. Query-string links from earlier previews still work.
+- File inputs are collected outside the `setFiles` updater so a double-invoked React updater cannot upload every document twice.
+- Database-backed campaign filters now map full country names to ISO alpha-2 codes and sort with `NULLS LAST`, matching the illustrative-dataset behaviour.
+- Work 8 validation: `npm run lint` and `npm run build` pass; 33 static pages, 8 dynamic API routes, dynamic `/donate`. Re-smoke-tested after hardening: application 201, replay keeps the reference, status 200 with three documents, wrong token 404, relabelled document rejected.
