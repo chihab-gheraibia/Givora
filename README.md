@@ -5,7 +5,7 @@
 Givora is a modern international donation platform built as a **white-label SaaS product**: donors get a calm, trustworthy giving experience; organisations get verification, payouts and impact reporting under their own brand. No religious framing, no country-specific positioning, no legacy UML/SQL artifacts.
 
 **Repository:** https://github.com/chihab-gheraibia/Givora  
-**Current milestone:** Work 8 of 30
+**Current milestone:** Work 9 of 30
 
 ---
 
@@ -42,7 +42,7 @@ Givora is a modern international donation platform built as a **white-label SaaS
 
 > Work 1–5 deliberately had **no database**: the product surface was built first. Work 6 added the schema and migration SQL, Work 7 added a lazy typed client and DAL — no runtime connection and no secrets are needed to build the app. Campaign API reads now use Postgres when `DATABASE_URL` is set and otherwise fall back to the illustrative dataset.
 
-## What exists today (Work 8)
+## What exists today (Work 9)
 
 - `app/page.tsx` — full responsive landing page (hero, trust pillars, live causes, numbers, transparent ledger, organisation CTA).
 - `lib/campaigns.ts` + `app/c/[slug]/page.tsx` — six statically generated public campaign pages (canonical + OpenGraph metadata per cause): legal recipient, verification, use-of-funds allocation, field notes with proof references, donor wall with opt-in anonymity and related causes.
@@ -62,7 +62,7 @@ Givora is a modern international donation platform built as a **white-label SaaS
 - `app/org/apply/page.tsx` + `components/organisation-application.tsx` — four-step organisation onboarding (legal entity, purpose of funds, documents, review). Captures legal name, recipient name, ISO country of registration, registration number, website, contact email, use-of-funds statement and settlement currency.
 - `app/api/uploads/route.ts` — multipart document upload endpoint. Validates PDF/JPG/PNG by type, size and magic bytes, hashes bytes with SHA-256, then discards bytes. No document files are retained in this preview.
 - `app/api/organisation-applications/` + `app/org/status/` + `components/verification-status.tsx` — idempotent application submission with a private reference/view token and a status page/API showing verification states, allowed transitions and a document checklist. Store is process-local until auth/Work 10 durable review.
-- API routes: `GET /api/health`, `GET /api/campaigns`, `GET /api/campaigns/[slug]`, `POST /api/donations`, `POST /api/uploads`, `POST /api/organisation-applications`, `GET /api/organisation-applications/[reference]`, `GET /api/openapi.json`. Donation POST remains a validated simulation; no payment is taken and no database row is written yet.
+- API routes: `GET /api/health`, `GET /api/campaigns`, `GET /api/campaigns/[slug]`, `POST /api/donations`, `POST /api/uploads`, `POST /api/organisation-applications`, `GET /api/organisation-applications/[reference]`, `POST /api/auth/otp/request`, `POST /api/auth/otp/verify`, `POST /api/auth/passkey/register/options`, `POST /api/auth/passkey/register/verify`, `POST /api/auth/passkey/login/options`, `POST /api/auth/passkey/login/verify`, `GET /api/auth/session`, `POST /api/auth/logout`, `POST /api/auth/role`, `POST /api/auth/upgrade`, `GET /api/openapi.json`. Donation POST remains a validated simulation; no payment is taken and no database row is written yet.
 - `components/site-footer.tsx` — every footer item now opens its own full page.
 - `app/not-found.tsx` — full 404 page.
 - `app/layout.tsx` — shared shell: skip link, aurora background, semantic `<main id="main-content">`, header and footer.
@@ -104,7 +104,7 @@ API surface: `/api/health`, `/api/campaigns?q=…&tag=…&country=…&sort=…&l
 | 6 | Database design | ✅ Nine Drizzle tables + generated migration SQL, including `monthly_gifts` for Work 5. Money as `numeric(14,2)`, append-only ledger, polymorphic verification/audit refs. Runtime client moves to Work 7. |
 | 7 | API foundation | ✅ Five typed Route Handlers, Zod 4 validation, idempotency replay, sliding-window rate limits, error envelope, OpenAPI 3.1 skeleton, lazy server-only DB client and DAL. |
 | 8 | Org onboarding | ✅ `/org/apply` application, `/api/uploads` magic-byte validation + SHA-256 hash (bytes discarded), `/api/organisation-applications` idempotent intake, `/org/status` private-token status tracker, legal recipient/country/purpose captured. Campaign API reads now prefer Postgres when configured. |
-| 9 | Auth | Email OTP + passkeys, guest-to-account upgrade, role model (donor / organiser / reviewer / admin), session security. |
+| 9 | Auth | ? `/sign-in` email OTP + passkeys, `/account` session/role/passkey management, guest-to-account gift claim, role model (donor/organiser self-serve; reviewer/admin staff-assigned), signed HttpOnly session cookie + server-side session record (preview). |
 | 10 | Admin trust console | Review queue, flagged campaigns, audit log, country/sanctions block list, manual verification actions. |
 
 ### Week 3 — Money movement

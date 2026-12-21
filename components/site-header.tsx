@@ -85,6 +85,9 @@ export function SiteHeader() {
           >
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
+          <Link href="/sign-in" className="nav-link hidden md:inline-flex" aria-current={isActive("/sign-in") || isActive("/account") ? "page" : undefined}>
+            Sign in
+          </Link>
           <Link href="/donate" className="btn btn-primary btn-sm hidden sm:inline-flex">
             Start giving <ArrowUpRight className="h-4 w-4" />
           </Link>
@@ -114,6 +117,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <Link href="/sign-in" onClick={() => setOpen(false)} className="nav-link rounded-xl px-3 py-3 hover:bg-surface" aria-current={isActive("/sign-in") || isActive("/account") ? "page" : undefined}>Sign in</Link>
           <Link href="/donate" className="btn btn-primary mt-2" onClick={() => setOpen(false)}>Start giving</Link>
         </nav>
       )}

@@ -33,6 +33,8 @@ const groups = [
 
 const secondary = [
   { label: "Help centre", href: "/help" },
+  { label: "Sign in", href: "/sign-in" },
+  { label: "Account", href: "/account" },
   { label: "Manage monthly gifts", href: "/gifts" },
   { label: "Refunds", href: "/refunds" },
   { label: "Status", href: "/status" },

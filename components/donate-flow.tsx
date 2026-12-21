@@ -277,7 +277,7 @@ export function DonateFlow({ campaign }: { campaign?: Campaign }) {
             {step === 2 && (
               <div>
                 <h2 className="text-xl font-extrabold">Your details</h2>
-                <p className="mt-2 text-sm text-soft">Guest giving is supported. No account needed, and this draft never stores your email.</p>
+                <p className="mt-2 text-sm text-soft">Guest giving is supported. No account needed, and this draft never stores your email. Want to manage gifts later? <Link href="/sign-in" className="font-bold text-mint underline">Sign in</Link>.</p>
                 <div className="mt-7 space-y-5">
                   <div>
                     <label htmlFor="email" className="mb-2 block text-sm font-bold">Email for your receipt <span className="text-coral">*</span></label>

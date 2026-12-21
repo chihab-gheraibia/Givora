@@ -256,6 +256,9 @@ export function GiftManager() {
             <p className="mt-6 rounded-2xl border border-subtle bg-surface p-4 text-xs text-muted">
               This is a browser-local demo until receipts and magic-links connect in Work 14. Clearing site data removes these records.
             </p>
+            <Link href="/sign-in" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-mint hover:underline">
+              Sign in to claim gifts <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
             <Link href="/help" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-mint hover:underline">
               Read the help centre <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>

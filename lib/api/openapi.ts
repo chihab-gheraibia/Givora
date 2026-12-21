@@ -11,9 +11,9 @@ export const openApiDocument = {
   openapi: "3.1.0",
   info: {
     title: "Givora API",
-    version: "0.8.0",
+    version: "0.9.0",
     description:
-      "Typed route handlers, consistent envelopes, validation, rate limits and idempotency. Campaign reads use PostgreSQL when DATABASE_URL is set, otherwise an illustrative dataset. Organisation intake is a process-local preview; donation creation is simulated until payment rails connect in Work 17.",
+      "Typed route handlers, consistent envelopes, validation, rate limits and idempotency. Campaign reads use PostgreSQL when DATABASE_URL is set, otherwise an illustrative dataset. Organisation intake is a process-local preview; donation creation is simulated until payment rails connect in Work 17. Auth is a process-local preview (email OTP + passkeys) until durable sessions land with the database.",
   },
   servers: [
     {
@@ -26,6 +26,7 @@ export const openApiDocument = {
     { name: "Campaigns", description: "Public read-only campaign data" },
     { name: "Donations", description: "Gift creation (simulated)" },
     { name: "Organisations", description: "Verification intake and status" },
+    { name: "Auth", description: "Email OTP, passkeys, session and role management (preview)" },
   ],
   paths: {
     "/api/health": {
@@ -37,6 +38,46 @@ export const openApiDocument = {
           "429": errorResponse,
         },
       },
+    },
+    "/api/auth/otp/request": {
+      post: {
+        tags: ["Auth"],
+        summary: "Request a one-time email sign-in code (preview delivery)",
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthEmailRequest" } } } },
+        responses: { "200": { description: "Code issued" }, "400": errorResponse, "429": errorResponse },
+      },
+    },
+    "/api/auth/otp/verify": {
+      post: {
+        tags: ["Auth"],
+        summary: "Verify email code and create a session",
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthOtpVerify" } } } },
+        responses: { "200": { description: "Signed in" }, "400": errorResponse, "401": errorResponse, "429": errorResponse },
+      },
+    },
+    "/api/auth/passkey/register/options": {
+      post: { tags: ["Auth"], summary: "Passkey registration options", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthEmailRequest" } } } }, responses: { "200": { description: "Options" }, "400": errorResponse, "403": errorResponse, "429": errorResponse } },
+    },
+    "/api/auth/passkey/register/verify": {
+      post: { tags: ["Auth"], summary: "Verify passkey registration and sign in", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthPasskeyRegisterVerify" } } } }, responses: { "200": { description: "Passkey registered" }, "400": errorResponse, "403": errorResponse, "429": errorResponse } },
+    },
+    "/api/auth/passkey/login/options": {
+      post: { tags: ["Auth"], summary: "Passkey authentication options", requestBody: { required: false, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthPasskeyLoginOptions" } } } }, responses: { "200": { description: "Options" }, "400": errorResponse, "429": errorResponse } },
+    },
+    "/api/auth/passkey/login/verify": {
+      post: { tags: ["Auth"], summary: "Verify passkey authentication and sign in", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthPasskeyLoginVerify" } } } }, responses: { "200": { description: "Signed in" }, "400": errorResponse, "401": errorResponse, "429": errorResponse } },
+    },
+    "/api/auth/session": {
+      get: { tags: ["Auth"], summary: "Current session/user", responses: { "200": { description: "Session state" } } },
+    },
+    "/api/auth/logout": {
+      post: { tags: ["Auth"], summary: "Sign out and clear session cookie", responses: { "200": { description: "Signed out" } } },
+    },
+    "/api/auth/role": {
+      post: { tags: ["Auth"], summary: "Set self-serve role (donor/organiser)", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthRole" } } } }, responses: { "200": { description: "Role updated" }, "400": errorResponse, "401": errorResponse, "403": errorResponse, "429": errorResponse } },
+    },
+    "/api/auth/upgrade": {
+      post: { tags: ["Auth"], summary: "Claim local guest gifts for signed-in email (preview)", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthUpgrade" } } } }, responses: { "200": { description: "Claim recorded" }, "400": errorResponse, "401": errorResponse, "403": errorResponse, "429": errorResponse } },
     },
     "/api/openapi.json": {
       get: {
@@ -216,6 +257,13 @@ export const openApiDocument = {
           requestId: { type: "string" },
         },
       },
+      AuthEmailRequest: { type: "object", required: ["email"], properties: { email: { type: "string", format: "email" } } },
+      AuthOtpVerify: { type: "object", required: ["email", "code"], properties: { email: { type: "string", format: "email" }, code: { type: "string", pattern: "^\\d{6}$" } } },
+      AuthPasskeyRegisterVerify: { type: "object", required: ["email", "response"], properties: { email: { type: "string", format: "email" }, response: { type: "object" } } },
+      AuthPasskeyLoginOptions: { type: "object", properties: { email: { type: "string", format: "email" } } },
+      AuthPasskeyLoginVerify: { type: "object", required: ["response"], properties: { response: { type: "object" } } },
+      AuthRole: { type: "object", required: ["role"], properties: { role: { type: "string", enum: ["donor", "organiser", "reviewer", "admin"] } } },
+      AuthUpgrade: { type: "object", required: ["email"], properties: { email: { type: "string", format: "email" }, giftIds: { type: "array", items: { type: "string" } } } },
       DonationCreate: {
         type: "object",
         additionalProperties: false,

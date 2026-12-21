@@ -90,4 +90,16 @@
 - The status handoff uses a URL fragment (`#reference=…&token=…`) rather than a query string, so the private view token is not sent in the page request, Referer header or access log. Query-string links from earlier previews still work.
 - File inputs are collected outside the `setFiles` updater so a double-invoked React updater cannot upload every document twice.
 - Database-backed campaign filters now map full country names to ISO alpha-2 codes and sort with `NULLS LAST`, matching the illustrative-dataset behaviour.
-- Work 8 validation: `npm run lint` and `npm run build` pass; 33 static pages, 8 dynamic API routes, dynamic `/donate`. Re-smoke-tested after hardening: application 201, replay keeps the reference, status 200 with three documents, wrong token 404, relabelled document rejected.
+- Work 8 validation: `npm run lint` and `npm run build` pass; 33 static pages, 8 dynamic API routes, dynamic `/donate`.
+
+## Work 9
+
+- Read the installed Next.js guide on authentication before implementing. Kept auth server-first: route handlers validate input and own sessions; client components only collect credentials and call the API.
+- Implemented passwordless auth in two modes: **email OTP** (6-digit code, SHA-256/HMAC-hashed at rest in the preview store, 10-minute TTL, max 5 attempts, 45s resend guard) and **passkeys** (WebAuthn via `@simplewebauthn/server` + `@simplewebauthn/browser`, resident-key preferred, user verification preferred).
+- Sessions are signed HS256 JWTs in an HttpOnly `givora_session` cookie (`SameSite=Lax`, `Secure` in production, 14-day expiry) plus a server-side session record keyed by session id. Sign-out deletes the server record and clears the cookie. `getAuth()` verifies signature, expiry, issuer/audience, then confirms the session record still exists.
+- Auth state is process-local (preview) like Work 8 org intake: users, OTPs, challenges, passkeys and sessions live in a global dev-safe store and are not durable across serverless instances/restarts. Durable accounts/sessions move to Postgres when DB-backed auth lands.
+- OTP delivery is preview-only (no email provider configured). In non-production the code is returned in the API response for testing and logged server-side; production requires an explicit `AUTH_EXPOSE_OTP_PREVIEW=true` escape hatch or, preferably, a real provider (next work).
+- Added a role model: `donor`, `organiser`, `reviewer`, `admin`. Donor/organiser are self-serve from `/account`; reviewer/admin are reserved for staff assignment (admin console arrives in Work 10). Role changes are blocked for privileged roles unless performed by an admin.
+- Guest-to-account upgrade: `/account` can claim local browser-stored monthly gifts for the signed-in email via `POST /api/auth/upgrade`. The claim is recorded server-side in preview memory; durable ownership/receipt linking arrives with Work 11/14.
+- Added `/sign-in` and `/account` pages, header/footer links, and a donate-flow/gifts hint pointing guests to sign-in. OpenAPI bumped to v0.9.0 and health reports `auth: preview-session-store`.
+- Work 9 validation: `npm run lint` and `npm run build` pass (35 static pages incl. `/sign-in` and `/account`; 19 dynamic API routes incl. auth endpoints; dynamic `/donate`). Re-smoke-tested after hardening: application 201, replay keeps the reference, status 200 with three documents, wrong token 404, relabelled document rejected.

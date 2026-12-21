@@ -16,9 +16,9 @@ export async function GET(request: Request) {
   return ok(
     {
       status: "ok",
-      version: "work-7",
+      version: "work-9",
       time: new Date().toISOString(),
-      checks: { database: "not-connected", payments: "not-connected" },
+      checks: { database: "not-connected", payments: "not-connected", auth: "preview-session-store" },
     },
     requestId,
     { headers: rateLimitHeaders(limited) },
