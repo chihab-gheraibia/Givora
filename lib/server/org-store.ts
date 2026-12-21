@@ -59,23 +59,42 @@ export function saveUpload(upload: StoredUpload) {
 export function countUploads(intakeId: string) {
   let count = 0;
   for (const upload of store.uploads.values()) {
-    if (upload.intakeId === intakeId && isFresh(upload)) count += 1;
+    if (upload.intakeId === intakeId && !upload.consumedAt && isFresh(upload)) count += 1;
   }
   return count;
 }
 
-/** Resolve tokens to owned, fresh, unconsumed uploads or return a reason. */
-export function resolveUploads(intakeId: string, tokens: string[]) {
-  const resolved: UploadedDocument[] = [];
+type ExpectedUpload = Pick<UploadedDocument, "token" | "kind" | "name" | "size" | "digest">;
 
-  for (const token of tokens) {
-    const upload = store.uploads.get(token);
+/**
+ * Resolve tokens to owned, fresh, unconsumed uploads or return a reason.
+ * Submitted metadata must match what the upload route recorded, otherwise a
+ * caller could relabel a supporting file as a required document.
+ */
+export function resolveUploads(intakeId: string, expected: ExpectedUpload[]) {
+  for (const item of expected) {
+    const upload = store.uploads.get(item.token);
 
-    if (!upload || !isFresh(upload) || upload.intakeId !== intakeId || upload.consumedAt) {
-      return { ok: false as const, token };
+    if (
+      !upload ||
+      !isFresh(upload) ||
+      upload.intakeId !== intakeId ||
+      upload.consumedAt ||
+      upload.kind !== item.kind ||
+      upload.name !== item.name ||
+      upload.size !== item.size ||
+      upload.digest !== item.digest
+    ) {
+      return { ok: false as const, token: item.token };
     }
+  }
 
-    resolved.push({
+  const consumedAt = new Date().toISOString();
+  const documents = expected.map((item) => {
+    const upload = store.uploads.get(item.token)!;
+    upload.consumedAt = consumedAt;
+
+    return {
       token: upload.token,
       kind: upload.kind,
       name: upload.name,
@@ -83,15 +102,10 @@ export function resolveUploads(intakeId: string, tokens: string[]) {
       mime: upload.mime,
       digest: upload.digest,
       uploadedAt: upload.uploadedAt,
-    });
-  }
+    };
+  });
 
-  for (const token of tokens) {
-    const upload = store.uploads.get(token);
-    if (upload) upload.consumedAt = new Date().toISOString();
-  }
-
-  return { ok: true as const, documents: resolved };
+  return { ok: true as const, documents };
 }
 
 export function saveApplication(application: StoredApplication) {

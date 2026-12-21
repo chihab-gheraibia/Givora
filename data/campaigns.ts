@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { campaigns } from "@/db/schema";
 import type { SortKey } from "@/lib/campaign-filters";
+import { COUNTRIES } from "@/lib/org-onboarding";
 
 /**
  * Data access layer: server-only, typed, minimal rows. When DATABASE_URL is
@@ -38,8 +39,14 @@ function conditions(filters: CampaignFilters) {
   if (filters.tag?.trim()) clauses.push(eq(campaigns.tag, filters.tag.trim()));
 
   // The DB stores ISO alpha-2; full country names stay valid for the demo dataset.
-  if (filters.country && /^[A-Za-z]{2}$/.test(filters.country)) {
-    clauses.push(eq(campaigns.country, filters.country.toUpperCase()));
+  const country = filters.country?.trim();
+  if (country) {
+    const byName = new Map(COUNTRIES.map((item) => [item.name.toUpperCase(), item.code]));
+    const code = /^[A-Za-z]{2}$/.test(country)
+      ? country.toUpperCase()
+      : byName.get(country.toUpperCase());
+
+    clauses.push(code ? eq(campaigns.country, code) : sql`false`);
   }
 
   return clauses;
@@ -48,16 +55,16 @@ function conditions(filters: CampaignFilters) {
 function orderBy(sort: SortKey | undefined) {
   switch (sort) {
     case "days-asc":
-      return asc(campaigns.endsAt);
+      return sql`${campaigns.endsAt} ASC NULLS LAST`;
     case "donors-desc":
       return desc(campaigns.donorCount);
     case "verified-desc":
-      return desc(campaigns.verifiedAt);
+      return sql`${campaigns.verifiedAt} DESC NULLS LAST`;
     case "title-asc":
-      return asc(campaigns.title);
+      return sql`${campaigns.title} ASC`;
     case "progress-desc":
     default:
-      return desc(sql`${campaigns.raisedAmount} / nullif(${campaigns.goalAmount}, 0)`);
+      return sql`${campaigns.raisedAmount} / nullif(${campaigns.goalAmount}, 0) DESC`;
   }
 }
 

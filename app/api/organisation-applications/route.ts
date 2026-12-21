@@ -60,10 +60,7 @@ export async function POST(request: Request) {
   }
 
   const input = parsed.data;
-  const uploads = resolveUploads(
-    input.intakeId,
-    input.documents.map((document) => document.token),
-  );
+  const uploads = resolveUploads(input.intakeId, input.documents);
 
   if (!uploads.ok) {
     return fail(requestId, "BAD_REQUEST", "A document could not be verified", {
@@ -116,7 +113,7 @@ export async function POST(request: Request) {
       reference,
       viewToken,
       state: "submitted",
-      statusUrl: `/org/status?reference=${encodeURIComponent(reference)}&token=${encodeURIComponent(viewToken)}`,
+      statusUrl: `/org/status#reference=${encodeURIComponent(reference)}&token=${encodeURIComponent(viewToken)}`,
       statusApiUrl: `/api/organisation-applications/${encodeURIComponent(reference)}?token=${encodeURIComponent(viewToken)}`,
       documentCount: uploads.documents.length,
     },

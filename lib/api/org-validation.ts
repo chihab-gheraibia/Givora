@@ -70,6 +70,10 @@ export const organisationApplicationSchema = z
       return true;
     },
     { path: ["documents"], message: `No more than ${MAX_DOCUMENTS_PER_KIND} files per document type` },
+  )
+  .refine(
+    (value) => new Set(value.documents.map((document) => document.token)).size === value.documents.length,
+    { path: ["documents"], message: "Each document can only be attached once" },
   );
 
 type DocumentKindKey = "registration" | "identity" | "bank" | "supporting";

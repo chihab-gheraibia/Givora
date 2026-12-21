@@ -214,32 +214,33 @@ export function OrganisationApplication() {
     const incoming = Array.from(selected);
     setErrors({});
 
-    setFiles((current) => {
-      const next = { ...current, [kind]: [...current[kind]] };
-
-      for (const file of incoming) {
-        const problem = fileProblem(file);
-        if (problem) {
-          next[kind].push({ id: crypto.randomUUID(), file, uploading: false, error: problem });
-          continue;
-        }
-        if (next[kind].length >= MAX_DOCUMENTS_PER_KIND) {
-          next[kind].push({
-            id: crypto.randomUUID(),
-            file,
-            uploading: false,
-            error: `Up to ${MAX_DOCUMENTS_PER_KIND} files per document type.`,
-          });
-          continue;
-        }
-
-        const id = crypto.randomUUID();
-        next[kind].push({ id, file, uploading: true });
-        void uploadFile(kind, id, file);
+    // Build slots outside the state updater: React may call updaters twice and
+    // starting requests from one would upload every file more than once.
+    const slots: Slot[] = [];
+    for (const file of incoming) {
+      const problem = fileProblem(file);
+      if (problem) {
+        slots.push({ id: crypto.randomUUID(), file, uploading: false, error: problem });
+        continue;
+      }
+      if (files[kind].length + slots.length >= MAX_DOCUMENTS_PER_KIND) {
+        slots.push({
+          id: crypto.randomUUID(),
+          file,
+          uploading: false,
+          error: `Up to ${MAX_DOCUMENTS_PER_KIND} files per document type.`,
+        });
+        continue;
       }
 
-      return next;
-    });
+      slots.push({ id: crypto.randomUUID(), file, uploading: true });
+    }
+
+    setFiles((current) => ({ ...current, [kind]: [...current[kind], ...slots] }));
+
+    for (const slot of slots) {
+      if (slot.uploading && !slot.error) void uploadFile(kind, slot.id, slot.file);
+    }
   }
 
   function onDrop(kind: DocumentKind, event: DragEvent<HTMLLabelElement>) {

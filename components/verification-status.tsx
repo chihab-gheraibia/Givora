@@ -88,7 +88,12 @@ export function VerificationStatus() {
     // URL and sessionStorage are client-only. Defer the update to a macrotask
     // so the server-rendered markup and the first client render stay identical.
     const timer = window.setTimeout(() => {
-      const params = new URLSearchParams(window.location.search);
+      // Prefer the fragment so the private token is never sent to the server
+      // in a page request, Referer header or access log. Query strings from
+      // earlier previews are still accepted.
+      const params = new URLSearchParams(
+        window.location.hash.slice(1) || window.location.search.slice(1),
+      );
       let ref = params.get("reference") ?? "";
       let viewToken = params.get("token") ?? "";
 
