@@ -75,3 +75,15 @@
 - `lib/api/openapi.ts` exposes an OpenAPI 3.1 skeleton at `/api/openapi.json` with the five routes, error envelope and donation request schema.
 - Smoke-tested against `next start`: health 200, list/detail 200, unknown slug 404 envelope, spec 200, donation 201, replay returned the same donation id, invalid body 400 with field details. Rate-limit headers were present.
 - Work 7 validation: `npm run lint` and `npm run build` pass; 31 static pages remain, with five dynamic API routes plus dynamic `/donate`.
+
+## Work 8
+
+- Read the installed Next.js guide on forms and server actions before building the flow. The onboarding UI stays client-driven because it coordinates multi-file uploads, step validation and a private reference handoff; the route handlers remain the trust boundary and repeat every check server-side.
+- Added `/org/apply`, a four-step application that captures the legal entity name, trading name, legal recipient name (the name donors will see), ISO 3166-1 alpha-2 country of registration, registration number, website, review contact email, purpose of funds and settlement currency. Required consents are explicit: accuracy/authority is required, update emails are separate and optional.
+- Added `POST /api/uploads` for multipart verification documents (PDF/JPG/PNG, 5 MB max, 12 per intake). The API re-checks type and size, verifies magic bytes, hashes the bytes with SHA-256, issues a private upload token and discards the bytes. No document file is written to disk or committed to the repo; durable object storage is deferred to KYB/Work 12.
+- Added `POST /api/organisation-applications` (idempotent) and `GET /api/organisation-applications/[reference]?token=…`. The store is process-local and holds only metadata (names, country, purpose, document digest/name/size). The view token is required for status reads and is not confirmed by a 404.
+- Added `/org/status` with a private-token lookup, document checklist, timeline and a reviewer-state preview (submitted, document check, in review, changes requested, approved, rejected, withdrawn) with allowed transitions. No reviewer is connected until Work 10.
+- Kept the Work 8 DAL promise: `data/campaigns.ts` now exposes typed active-campaign queries and `/api/campaigns`/`/api/campaigns/[slug]` read from Postgres when `DATABASE_URL` is set, otherwise they fall back to the illustrative dataset. The build still needs no database.
+- Updated the footer and organisation CTAs to link to the real application/status pages, and extended the OpenAPI skeleton to v0.8.0 with the new org endpoints and schema.
+- Smoke-tested against `next start`: uploads 201 with digests, bad magic bytes 400, application 201, idempotent replay 201 with the same reference, status 200, wrong token 404, campaign source `illustrative-dataset`.
+- Work 8 validation: `npm run lint` and `npm run build` pass; 33 static pages, 8 dynamic API routes, dynamic `/donate`.

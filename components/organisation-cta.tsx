@@ -31,10 +31,10 @@ export function OrganisationCTA() {
               Givora is built as a white-label engine too. Launch under your own brand, in your own language, with your own impact data — in weeks, not years.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <a href="mailto:hello@givora.example?subject=Givora%20for%20organisations" className="btn btn-primary">
-                Book a demo <ArrowUpRight className="h-4 w-4" />
-              </a>
-              <Link href="/donate" className="btn btn-ghost">See donor experience</Link>
+              <Link href="/org/apply" className="btn btn-primary">
+                Apply as an organisation <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <a href="mailto:hello@givora.example?subject=Givora%20for%20organisations" className="btn btn-ghost">Book a demo</a>
             </div>
           </div>
 

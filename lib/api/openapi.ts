@@ -11,9 +11,9 @@ export const openApiDocument = {
   openapi: "3.1.0",
   info: {
     title: "Givora API",
-    version: "0.7.0",
+    version: "0.8.0",
     description:
-      "Foundations only: typed route handlers, consistent envelopes, validation, rate limits and idempotency. Donation creation is a validated simulation until payment rails connect in Work 17.",
+      "Typed route handlers, consistent envelopes, validation, rate limits and idempotency. Campaign reads use PostgreSQL when DATABASE_URL is set, otherwise an illustrative dataset. Organisation intake is a process-local preview; donation creation is simulated until payment rails connect in Work 17.",
   },
   servers: [
     {
@@ -25,6 +25,7 @@ export const openApiDocument = {
     { name: "System", description: "Health and specification" },
     { name: "Campaigns", description: "Public read-only campaign data" },
     { name: "Donations", description: "Gift creation (simulated)" },
+    { name: "Organisations", description: "Verification intake and status" },
   ],
   paths: {
     "/api/health": {
@@ -124,6 +125,77 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/uploads": {
+      post: {
+        tags: ["Organisations"],
+        summary: "Validate and hash a verification document (bytes are discarded)",
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                required: ["intakeId", "kind", "file"],
+                properties: {
+                  intakeId: { type: "string", minLength: 8, maxLength: 64 },
+                  kind: { type: "string", enum: ["registration", "identity", "bank", "supporting"] },
+                  file: { type: "string", format: "binary", maxSize: 5242880 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Document metadata and SHA-256 digest" },
+          "400": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/api/organisation-applications": {
+      post: {
+        tags: ["Organisations"],
+        summary: "Submit an organisation verification application",
+        parameters: [
+          {
+            name: "Idempotency-Key",
+            in: "header",
+            required: true,
+            schema: { type: "string", minLength: 8, maxLength: 128 },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/OrganisationApplicationCreate" },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Reference, private view token and status URL" },
+          "400": errorResponse,
+          "409": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/api/organisation-applications/{reference}": {
+      get: {
+        tags: ["Organisations"],
+        summary: "Read application state with its private view token",
+        parameters: [
+          { name: "reference", in: "path", required: true, schema: { type: "string" } },
+          { name: "token", in: "query", required: true, schema: { type: "string" } },
+        ],
+        responses: {
+          "200": { description: "State, document checklist and timeline" },
+          "400": errorResponse,
+          "404": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -158,6 +230,51 @@ export const openApiDocument = {
           anonymous: { type: "boolean", default: false },
           marketingConsent: { type: "boolean", default: false },
           displayName: { type: "string", maxLength: 80 },
+        },
+      },
+      OrganisationApplicationCreate: {
+        type: "object",
+        additionalProperties: false,
+        required: [
+          "intakeId",
+          "legalName",
+          "legalRecipientName",
+          "country",
+          "registrationNumber",
+          "contactEmail",
+          "purpose",
+          "settlementCurrency",
+          "documents",
+          "accuracyConsent",
+        ],
+        properties: {
+          intakeId: { type: "string", minLength: 8, maxLength: 64 },
+          legalName: { type: "string", minLength: 2, maxLength: 160 },
+          tradingName: { type: "string", maxLength: 160 },
+          legalRecipientName: { type: "string", minLength: 2, maxLength: 160 },
+          country: { type: "string", minLength: 2, maxLength: 2, description: "ISO 3166-1 alpha-2" },
+          registrationNumber: { type: "string", minLength: 2, maxLength: 80 },
+          website: { type: "string", maxLength: 200 },
+          contactEmail: { type: "string", format: "email" },
+          purpose: { type: "string", minLength: 40, maxLength: 1200 },
+          settlementCurrency: { type: "string", enum: ["USD", "EUR", "GBP", "CAD", "AUD"] },
+          documents: {
+            type: "array",
+            minItems: 3,
+            items: {
+              type: "object",
+              required: ["token", "kind", "name", "size", "digest"],
+              properties: {
+                token: { type: "string" },
+                kind: { type: "string", enum: ["registration", "identity", "bank", "supporting"] },
+                name: { type: "string" },
+                size: { type: "integer", minimum: 1 },
+                digest: { type: "string", pattern: "^[a-f0-9]{64}$" },
+              },
+            },
+          },
+          accuracyConsent: { const: true },
+          contactConsent: { type: "boolean", default: false },
         },
       },
     },

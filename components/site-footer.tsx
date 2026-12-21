@@ -11,6 +11,8 @@ const groups = [
   ] },
   { title: "Organisations", links: [
     { label: "Get verified", href: "/verify" },
+    { label: "Apply as an organisation", href: "/org/apply" },
+    { label: "Verification status", href: "/org/status" },
     { label: "Fundraise toolkit", href: "/toolkit" },
     { label: "Pricing", href: "/pricing" },
     { label: "Success stories", href: "/stories" },

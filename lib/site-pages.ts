@@ -87,7 +87,7 @@ export const sitePages: SitePage[] = [
       { heading: "Operate with signal", body: ["The organiser dashboard prioritises conversion, failed payments, recurring churn and the payout queue — not vanity metrics."] },
       { heading: "White-label by default", body: ["Custom logo, colours, domain, copy and feature flags are tenant-level settings, not a custom services project."] },
     ],
-    cta: { label: "Book a demo", href: "mailto:hello@givora.example?subject=Givora%20demo", note: "hello@givora.example" },
+    cta: { label: "Start your application", href: "/org/apply", note: "Verification takes about 10 minutes." },
   },
   {
     slug: "verify",
@@ -101,7 +101,7 @@ export const sitePages: SitePage[] = [
       { heading: "Timeline", body: ["Most reviews complete within five working days. Complex structures or additional jurisdictions take longer; the review queue shows the current state at every step."] },
       { heading: "Ongoing checks", body: ["Verification is rechecked every 12 months and after material changes. Payouts pause automatically while a review is in progress."] },
     ],
-    cta: { label: "Start verification", href: "mailto:verify@givora.example?subject=Verification%20request" },
+    cta: { label: "Start verification", href: "/org/apply", note: "Four steps, no account needed yet." },
   },
   {
     slug: "toolkit",
